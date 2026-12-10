@@ -24,6 +24,7 @@ services:
     volumes:
       - dataprotection_keys:/root/.aspnet/DataProtection-Keys
       - ./Adrians/wwwroot/status:/app/wwwroot/status:ro
+      - ${SPORET_STATUS_DIR:-/home/pi/.local/state/sporet}:/app/sporet:ro
 
   nginx:
     image: nginx:1.30.7-alpine
