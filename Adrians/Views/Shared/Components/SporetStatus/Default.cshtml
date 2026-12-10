@@ -1,24 +1,31 @@
-@model Adrians.ViewModels.SporetStatusViewModel
+@model IReadOnlyList<Adrians.ViewModels.SporetStatusViewModel>
 @{
     var oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
     var now = DateTimeOffset.UtcNow;
 }
 <article class="dashboard-card dashboard-hover-card dashboard-sporet-card">
     <div class="dashboard-card-header dashboard-card-header-tight">
-        <p class="dashboard-card-kicker">Langrenn · Hodlekve</p>
+        <p class="dashboard-card-kicker">Langrenn · Løypestatus</p>
         <a class="dashboard-card-badge" href="https://sporet.no/" target="_blank" rel="noopener noreferrer">Sporet</a>
     </div>
-    @if (Model.IsStale)
+    @foreach (var area in Model)
+    {
+    <section class="mb-3">
+    <h2 class="h5 mb-3">@area.Name</h2>
+    @if (area.IsStale)
     {
         <p class="dashboard-muted" role="status">Løypestatus er ikkje oppdatert.</p>
     }
     <div class="row g-3">
-        @foreach (var route in Model.Routes)
+        @foreach (var route in area.Routes)
         {
-            var fresh = !Model.IsStale && route.LastPrepared is { } prepared &&
+            var fresh = !area.IsStale && route.LastPrepared is { } prepared &&
                 now - prepared <= TimeSpan.FromHours(6);
             <div class="col-12 col-sm-6">
-                <h2 class="h5">@route.Name</h2>
+                @if (route.Name != area.Name)
+                {
+                    <h3 class="h6">@route.Name</h3>
+                }
                 @if (route.LastPrepared is { } timestamp)
                 {
                     <p class="mb-1 @(fresh ? "text-success" : "dashboard-muted")">
@@ -33,8 +40,10 @@
             </div>
         }
     </div>
-    @if (!Model.IsStale && Model.LastChecked is { } checkedAt)
+    @if (!area.IsStale && area.LastChecked is { } checkedAt)
     {
         <p class="dashboard-muted small mt-3 mb-0">Sist sjekka @TimeZoneInfo.ConvertTime(checkedAt, oslo).ToString("HH:mm") · siste registrerte segment per løype</p>
+    }
+    </section>
     }
 </article>
