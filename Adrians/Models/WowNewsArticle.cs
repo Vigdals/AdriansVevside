@@ -1,13 +1,16 @@
 namespace Adrians.Models;
 
 public sealed record WowNewsArticle(
-    string Title,
-    string Description,
-    string Url,
-    IReadOnlyList<string> Categories,
-    DateTimeOffset? PublishedAt);
+    string Title, string Description, string Url,
+    IReadOnlyList<string> Categories, DateTimeOffset? PublishedAt,
+    string SourceKey, string SourceName, bool IsForever);
+
+public sealed record WowNewsSource(
+    string Key, string Name, string FeedUrl, bool BlueTracker = false);
 
 public sealed record WowNewsFeed(
-    IReadOnlyList<WowNewsArticle> Articles,
-    DateTimeOffset? LoadedAt,
-    bool Available);
+    WowNewsSource Source, IReadOnlyList<WowNewsArticle> Articles,
+    DateTimeOffset? LoadedAt, bool Available);
+
+public sealed record WowNewsResource(string Name, string Url, string Description,
+    IReadOnlyList<string> Categories);

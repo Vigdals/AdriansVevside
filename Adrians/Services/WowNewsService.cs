@@ -12,40 +12,43 @@ public sealed class WowNewsService(
     IMemoryCache cache,
     ILogger<WowNewsService> logger)
 {
-    public const string FeedUrl = "https://www.wowhead.com/news/rss/classic-series";
     private const int MaxFeedSize = 2_000_000;
-    private const string CurrentKey = "WowNews:Current";
-    private const string LastSuccessKey = "WowNews:LastSuccess";
-    private readonly SemaphoreSlim refreshLock = new(1, 1);
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, SemaphoreSlim> refreshLocks = new();
 
-    public async Task<WowNewsFeed> GetNewsAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<WowNewsFeed>> GetNewsAsync(CancellationToken cancellationToken) =>
+        await Task.WhenAll(WowNewsCatalog.Sources.Select(source => GetSourceAsync(source, cancellationToken)));
+
+    private async Task<WowNewsFeed> GetSourceAsync(WowNewsSource source, CancellationToken cancellationToken)
     {
-        if (cache.TryGetValue<WowNewsFeed>(CurrentKey, out var current) && current is not null)
+        var currentKey = $"WowNews:{source.Key}:Current";
+        var lastSuccessKey = $"WowNews:{source.Key}:LastSuccess";
+        var refreshLock = refreshLocks.GetOrAdd(source.Key, _ => new SemaphoreSlim(1, 1));
+        if (cache.TryGetValue<WowNewsFeed>(currentKey, out var current) && current is not null)
             return current;
 
         await refreshLock.WaitAsync(cancellationToken);
         try
         {
-            if (cache.TryGetValue<WowNewsFeed>(CurrentKey, out current) && current is not null)
+            if (cache.TryGetValue<WowNewsFeed>(currentKey, out current) && current is not null)
                 return current;
 
             try
             {
-                var articles = await ReadFeedAsync(cancellationToken);
-                var feed = new WowNewsFeed(articles, DateTimeOffset.UtcNow, true);
-                cache.Set(LastSuccessKey, feed, TimeSpan.FromHours(24));
-                cache.Set(CurrentKey, feed, TimeSpan.FromMinutes(5));
+                var articles = await ReadFeedAsync(source, cancellationToken);
+                var feed = new WowNewsFeed(source, articles, DateTimeOffset.UtcNow, true);
+                cache.Set(lastSuccessKey, feed, TimeSpan.FromHours(24));
+                cache.Set(currentKey, feed, TimeSpan.FromMinutes(5));
                 return feed;
             }
             catch (Exception ex) when (!cancellationToken.IsCancellationRequested &&
                 ex is HttpRequestException or OperationCanceledException or XmlException or IOException or InvalidDataException)
             {
-                logger.LogWarning(ex, "Could not read Wowhead Classic RSS feed");
-                var previous = cache.Get<WowNewsFeed>(LastSuccessKey);
-                var fallback = new WowNewsFeed(previous?.Articles ?? [],
+                logger.LogWarning(ex, "Could not read WoW RSS feed {Source}", source.Key);
+                var previous = cache.Get<WowNewsFeed>(lastSuccessKey);
+                var fallback = new WowNewsFeed(source, previous?.Articles ?? [],
                     previous?.LoadedAt, false);
                 // Avoid hammering Wowhead during an outage.
-                cache.Set(CurrentKey, fallback, TimeSpan.FromMinutes(1));
+                cache.Set(currentKey, fallback, TimeSpan.FromMinutes(1));
                 return fallback;
             }
         }
@@ -55,16 +58,16 @@ public sealed class WowNewsService(
         }
     }
 
-    private async Task<IReadOnlyList<WowNewsArticle>> ReadFeedAsync(CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<WowNewsArticle>> ReadFeedAsync(WowNewsSource source, CancellationToken cancellationToken)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(10));
-        using var client = httpClientFactory.CreateClient("wowhead");
-        using var response = await client.GetAsync(FeedUrl, timeout.Token);
+        using var client = httpClientFactory.CreateClient("wow-news");
+        using var response = await client.GetAsync(source.FeedUrl, timeout.Token);
         response.EnsureSuccessStatusCode();
 
         if (response.Content.Headers.ContentLength is > MaxFeedSize)
-            throw new InvalidDataException("Wowhead RSS response exceeds size limit.");
+            throw new InvalidDataException("WoW RSS response exceeds size limit.");
 
         await using var stream = await response.Content.ReadAsStreamAsync(timeout.Token);
         using var reader = XmlReader.Create(stream, new XmlReaderSettings
@@ -76,17 +79,17 @@ public sealed class WowNewsService(
             IgnoreComments = true
         });
         var document = await XDocument.LoadAsync(reader, LoadOptions.None, timeout.Token);
-        var articles = ParseArticles(document);
+        var articles = ParseArticles(document, source);
         if (articles.Count == 0)
-            throw new InvalidDataException("Wowhead RSS response has no usable articles.");
+            throw new InvalidDataException("WoW RSS response has no usable articles.");
         return articles;
     }
 
-    internal static IReadOnlyList<WowNewsArticle> ParseArticles(XDocument document)
+    internal static IReadOnlyList<WowNewsArticle> ParseArticles(XDocument document, WowNewsSource source)
     {
         return document.Descendants()
             .Where(entry => entry.Name.LocalName is "item" or "entry")
-            .Select(ParseArticle)
+            .Select(entry => ParseArticle(entry, source))
             .OfType<WowNewsArticle>()
             .OrderByDescending(article => article.PublishedAt)
             .DistinctBy(article => article.Url, StringComparer.OrdinalIgnoreCase)
@@ -94,7 +97,7 @@ public sealed class WowNewsService(
             .ToArray();
     }
 
-    private static WowNewsArticle? ParseArticle(XElement entry)
+    private static WowNewsArticle? ParseArticle(XElement entry, WowNewsSource source)
     {
         var title = PlainText(ElementText(entry, "title"), 220);
         var links = entry.Elements().Where(element => element.Name.LocalName == "link");
@@ -103,14 +106,13 @@ public sealed class WowNewsService(
             ?? links.FirstOrDefault(element => element.Attribute("href") is not null)?.Attribute("href")?.Value
             ?? links.FirstOrDefault()?.Value.Trim();
 
-        // External content is untrusted. Only HTTPS Wowhead article links are shown.
+        // External content is untrusted. Only HTTPS links to known source/publisher hosts.
         if (title.Length == 0 ||
             !Uri.TryCreate(candidate, UriKind.Absolute, out var url) ||
             url.Scheme != Uri.UriSchemeHttps ||
             !string.IsNullOrEmpty(url.UserInfo) ||
             !url.IsDefaultPort ||
-            !(url.Host.Equals("www.wowhead.com", StringComparison.OrdinalIgnoreCase) ||
-              url.Host.Equals("wowhead.com", StringComparison.OrdinalIgnoreCase)))
+            !AllowedHost(url.Host, source))
             return null;
 
         var categories = entry.Elements()
@@ -127,11 +129,54 @@ public sealed class WowNewsService(
             CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeUniversal,
             out var parsed) ? parsed.ToUniversalTime() : null;
 
-        var description = PlainText(ElementText(entry, "description")
-            ?? ElementText(entry, "summary") ?? ElementText(entry, "content"), 260);
+        var summary = PlainText(ElementText(entry, "description")
+            ?? ElementText(entry, "summary") ?? ElementText(entry, "content"), 16_000);
+        var description = summary.Length <= 260 ? summary : summary[..260].TrimEnd() + "…";
 
-        return new WowNewsArticle(title, description, url.AbsoluteUri, categories, publishedAt);
+        var searchText = string.Join(" ", title, summary, string.Join(" ", categories));
+        var topics = Classify(searchText, source);
+        var isForever = source.Key != "wowhead" ||
+            Matches(searchText, @"\bforever\b") ||
+            url.AbsolutePath.StartsWith("/forever/", StringComparison.OrdinalIgnoreCase);
+        return new WowNewsArticle(title, description, url.AbsoluteUri,
+            topics.Concat(categories).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+            publishedAt, source.Key, source.Name, isForever);
     }
+
+    private static bool AllowedHost(string host, WowNewsSource source)
+    {
+        static bool IsDomain(string host, string domain) =>
+            host.Equals(domain, StringComparison.OrdinalIgnoreCase) ||
+            host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase);
+
+        var feedHost = new Uri(source.FeedUrl).Host;
+        var ownDomain = feedHost.StartsWith("www.", StringComparison.OrdinalIgnoreCase)
+            ? feedHost[4..] : feedHost;
+        return IsDomain(host, ownDomain) || (source.BlueTracker &&
+            (IsDomain(host, "blizzard.com") || IsDomain(host, "youtube.com") ||
+             host.Equals("youtu.be", StringComparison.OrdinalIgnoreCase)));
+    }
+
+    internal static IReadOnlyList<string> Classify(string text, WowNewsSource source)
+    {
+        var topics = new List<string>();
+        if (source.BlueTracker || Matches(text, @"\b(blue post|blizzard announcement|developer notes?)\b"))
+            topics.Add("Blue Posts");
+        if (Matches(text, @"\b(raid(?:s|ing)?|boss(?:es)?|barrow deeps|hyjal summit|onyxia|parses?|warcraft logs|world buffs?|attunement)\b"))
+            topics.Add("Raiding");
+        if (Matches(text, @"\b(pvp|battlegrounds?|honou?r|rank points?|alterac valley|arathi basin|warsong gulch|darkspear islands|grand marshal|high warlord)\b"))
+            topics.Add("PvP");
+        if (Matches(text, @"\b(paladins?|retribution|ret paladin|shockadin|librams?|seal of|judg[em]?ment|crusader strike|divine storm)\b"))
+            topics.Add("Paladin");
+        if (Matches(text, @"\b(economy|auction house|gold|craft(?:ing|s|sman)?|professions?|blacksmith(?:ing)?|mining|ores?|arcane crystal|writs?|vendor prices?|recipes?|materials?)\b"))
+            topics.Add("Economy");
+        if (Matches(text, @"\b(hotfix(?:es)?|patch notes?|tuning|buff(?:s|ed)?|nerf(?:s|ed)?|maintenance|bug fixes?|fixed an issue)\b"))
+            topics.Add("Hotfixes");
+        return topics;
+    }
+
+    private static bool Matches(string text, string pattern) =>
+        Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
     private static string? ElementText(XElement entry, string name) =>
         entry.Elements().FirstOrDefault(element => element.Name.LocalName == name)?.Value;

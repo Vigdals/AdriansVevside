@@ -1,39 +1,55 @@
 using Adrians.Services;
 using Adrians.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using System.Text.RegularExpressions;
 
 namespace Adrians.Controllers;
 
 public sealed class WowNewsController(WowNewsService newsService) : Controller
 {
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-    public async Task<IActionResult> Index(
-        string? q, string? category, int days, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(string? q, string? category, string? source,
+        string? scope, int days, CancellationToken cancellationToken)
     {
-        var feed = await newsService.GetNewsAsync(cancellationToken);
+        var feeds = await newsService.GetNewsAsync(cancellationToken);
         q = q?.Trim() ?? string.Empty;
-        category = category?.Trim() ?? string.Empty;
         if (q.Length > 200) q = q[..200];
         if (days is not (1 or 7 or 30)) days = 0;
+        scope = scope == "all" ? "all" : "forever";
+        source = WowNewsCatalog.Sources.Any(item => item.Key == source) ? source! : string.Empty;
 
-        var categories = feed.Articles.SelectMany(article => article.Categories)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(value => value, StringComparer.OrdinalIgnoreCase)
-            .ToArray();
-
+        var pool = feeds.SelectMany(feed => feed.Articles)
+            .Where(article => scope == "all" || article.IsForever).ToArray();
+        var categories = WowNewsCatalog.Topics.Concat(pool.SelectMany(article => article.Categories))
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         category = categories.FirstOrDefault(value =>
             value.Equals(category, StringComparison.OrdinalIgnoreCase)) ?? string.Empty;
 
         var cutoff = DateTimeOffset.UtcNow.AddDays(-days);
-        var articles = feed.Articles.Where(article =>
+        var filtered = pool.Where(article =>
+            (source.Length == 0 || article.SourceKey == source) &&
             (q.Length == 0 ||
                 article.Title.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                article.Description.Contains(q, StringComparison.OrdinalIgnoreCase)) &&
-            (category.Length == 0 ||
-                article.Categories.Contains(category, StringComparer.OrdinalIgnoreCase)) &&
-            (days == 0 || article.PublishedAt >= cutoff)).ToArray();
+                article.Description.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                article.SourceName.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                article.Categories.Any(value => value.Contains(q, StringComparison.OrdinalIgnoreCase))) &&
+            (category.Length == 0 || article.Categories.Contains(category, StringComparer.OrdinalIgnoreCase)) &&
+            (days == 0 || article.PublishedAt >= cutoff));
 
-        return View(new WowNewsViewModel(articles, categories, q, category, days,
-            feed.Articles.Count, feed.LoadedAt, feed.Available));
+        var articles = Deduplicate(filtered).Take(180).ToArray();
+        var resources = WowNewsCatalog.Resources
+            .Where(item => category.Length == 0 ||
+                item.Categories.Contains(category, StringComparer.OrdinalIgnoreCase)).ToArray();
+        return View(new WowNewsViewModel(articles, feeds, resources, categories, q, category,
+            source, scope, days, Deduplicate(pool).Count()));
     }
+
+    private static IEnumerable<WowNewsArticle> Deduplicate(IEnumerable<WowNewsArticle> articles) =>
+        articles.OrderByDescending(article => article.PublishedAt)
+            .ThenBy(article => article.SourceKey == "reddit" ? 1 : 0)
+            .DistinctBy(article => new Uri(article.Url).GetLeftPart(UriPartial.Query).TrimEnd('/'),
+                StringComparer.OrdinalIgnoreCase)
+            .DistinctBy(article => article.SourceKey == "reddit" ? article.Url :
+                Regex.Replace(article.Title.ToLowerInvariant(), @"[^\p{L}\p{N}]+", " ").Trim(),
+                StringComparer.OrdinalIgnoreCase);
 }

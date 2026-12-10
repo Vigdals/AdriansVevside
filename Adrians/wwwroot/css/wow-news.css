@@ -1,0 +1,21 @@
+.wow-news .wow-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1rem;
+}
+.wow-news .wow-topics .btn {
+    border-radius: 6px;
+}
+.wow-news .news-status a {
+    color: inherit;
+    text-decoration: underline;
+}
+.wow-news .news-card {
+    overflow-wrap: anywhere;
+}
+:root[data-bs-theme="light"] .wow-news .source-pill.stale {
+    color: #714613;
+    background: #fff4df;
+    border-color: #b57721;
+}

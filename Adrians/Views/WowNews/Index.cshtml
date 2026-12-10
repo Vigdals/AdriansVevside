@@ -1,37 +1,53 @@
 @model Adrians.ViewModels.WowNewsViewModel
 @{
-    ViewData["Title"] = "WoW-nyheiter";
+    ViewData["Title"] = "WoW Forever News";
+    var unavailable = Model.Sources.Count(source => !source.Available);
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/digi-news.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/wow-news.css" asp-append-version="true" />
 }
-<section aria-labelledby="newsTitle">
+<section class="wow-news" aria-labelledby="newsTitle">
     <div class="news-header">
         <div>
             <div class="news-kicker">Adrians / Nyheitsoversikt</div>
-            <h1 id="newsTitle" class="news-heading">WoW-nyheiter</h1>
-            <p class="news-muted mb-0">Classic Series frå Wowhead</p>
+            <h1 id="newsTitle" class="news-heading">WoW Forever News</h1>
+            <p class="news-muted mb-0">Nyheiter for raiding, PvP og gullmaking.</p>
         </div>
-        <div>
-            <a class="btn btn-outline-success" asp-controller="WowNews" asp-action="Index"
-               asp-route-q="@Model.Query" asp-route-category="@Model.Category" asp-route-days="@Model.Days">↻ Oppdater sida</a>
-        </div>
+        <a class="btn btn-outline-success" asp-controller="WowNews" asp-action="Index"
+           asp-route-q="@Model.Query" asp-route-category="@Model.Category"
+           asp-route-source="@Model.Source" asp-route-scope="@Model.Scope"
+           asp-route-days="@Model.Days">↻ Oppdater sida</a>
     </div>
 
-    @if (!Model.Available)
-    {
-        <p class="news-warning" role="status">
-            @(Model.LoadedAt.HasValue
-                ? "Wowhead er mellombels utilgjengeleg. Viser sist henta nyheiter."
-                : "Fekk ikkje henta nyheiter frå Wowhead. Prøv igjen seinare.")
-        </p>
-    }
+    <nav class="wow-topics" aria-label="Nyheitstema">
+        <a class="btn @(Model.Category.Length == 0 ? "btn-success" : "btn-outline-success")"
+           aria-current="@(Model.Category.Length == 0 ? "page" : null)"
+           asp-action="Index" asp-route-q="@Model.Query" asp-route-source="@Model.Source"
+           asp-route-scope="@Model.Scope" asp-route-days="@Model.Days">Alle</a>
+        @foreach (var topic in Adrians.Services.WowNewsCatalog.Topics)
+        {
+            <a class="btn @(Model.Category == topic ? "btn-success" : "btn-outline-success")"
+               aria-current="@(Model.Category == topic ? "page" : null)"
+               asp-action="Index" asp-route-category="@topic" asp-route-q="@Model.Query"
+               asp-route-source="@Model.Source" asp-route-scope="@Model.Scope"
+               asp-route-days="@Model.Days">@topic</a>
+        }
+    </nav>
 
     <form method="get" asp-controller="WowNews" asp-action="Index"
           class="news-controls" role="search" aria-label="Filtrer nyheiter">
         <label for="wowSearch" class="visually-hidden">Søk etter nyheit</label>
         <input id="wowSearch" name="q" value="@Model.Query" class="news-search"
-               type="search" maxlength="200" placeholder="Søk i titlar og omtalar …" />
+               type="search" maxlength="200" placeholder="Søk i titlar, omtalar og kjelder …" />
+        <label for="wowSource" class="visually-hidden">Vel kjelde</label>
+        <select id="wowSource" name="source" class="news-select">
+            <option value="">Alle kjelder</option>
+            @foreach (var feed in Model.Sources)
+            {
+                <option value="@feed.Source.Key" selected="@(Model.Source == feed.Source.Key)">@feed.Source.Name</option>
+            }
+        </select>
         <label for="wowCategory" class="visually-hidden">Vel kategori</label>
         <select id="wowCategory" name="category" class="news-select">
             <option value="">Alle kategoriar</option>
@@ -39,6 +55,11 @@
             {
                 <option value="@category" selected="@(Model.Category == category)">@category</option>
             }
+        </select>
+        <label for="wowScope" class="visually-hidden">Vel spelversjon</label>
+        <select id="wowScope" name="scope" class="news-select">
+            <option value="forever" selected="@(Model.Scope == "forever")">Berre Forever</option>
+            <option value="all" selected="@(Model.Scope == "all")">Alle Classic-nyheiter</option>
         </select>
         <label for="wowPeriod" class="visually-hidden">Vel tidsrom</label>
         <select id="wowPeriod" name="days" class="news-select">
@@ -51,23 +72,32 @@
         <a asp-controller="WowNews" asp-action="Index" class="btn btn-outline-secondary">Nullstill</a>
     </form>
 
-    <p class="news-stats">@Model.Articles.Count av @Model.TotalCount saker</p>
-
-    @if (Model.Articles.Count == 0 && Model.LoadedAt.HasValue)
+    @if (unavailable > 0)
     {
-        <p class="news-empty">Ingen saker passar med søket eller filtreringa.</p>
+        <p class="news-warning" role="status">@unavailable av @Model.Sources.Count kjelder er mellombels utilgjengelege. Eventuelle lagra nyheiter er merkte.</p>
+    }
+    <p class="news-stats">@Model.Articles.Count av @Model.TotalCount unike saker · maks 180 viste · tema blir tildelte automatisk frå teksten.</p>
+
+    @if (Model.Articles.Count == 0)
+    {
+        <p class="news-empty">Ingen saker passar med søket eller filtreringa. Prøv eit anna filter eller sjekk kjeldestatusen.</p>
     }
 
     <div class="news-list">
         @foreach (var article in Model.Articles)
         {
+            var stale = Model.Sources.Any(feed => feed.Source.Key == article.SourceKey && !feed.Available);
             <article class="news-card">
                 <div class="news-card-meta">
                     @foreach (var category in article.Categories)
                     {
                         <span class="news-category">@category</span>
                     }
-                    <span>Wowhead</span>
+                    <span class="fw-semibold">@article.SourceName</span>
+                    @if (stale)
+                    {
+                        <span class="source-pill stale">Lagra</span>
+                    }
                     @if (article.PublishedAt is { } published)
                     {
                         <span aria-hidden="true">·</span>
@@ -89,15 +119,43 @@
         }
     </div>
 
-    <div class="news-status mt-3" aria-label="Status for nyheitskjelde">
-        <span class="source-pill @(!Model.Available ? "offline" : "")">
-            @(Model.Available ? "● Tilgjengeleg" : "○ Utilgjengeleg") · Wowhead
-        </span>
-        <a class="source-pill" href="@Adrians.Services.WowNewsService.FeedUrl" target="_blank"
-           rel="noopener noreferrer">RSS-feed</a>
+    <h2 class="h5 mt-4">Kjeldestatus</h2>
+    <div class="news-status" aria-label="Status for nyheitskjelder">
+        @foreach (var feed in Model.Sources)
+        {
+            <span class="source-pill @(!feed.Available ? (feed.LoadedAt.HasValue ? "stale" : "offline") : "")">
+                <a href="@feed.Source.FeedUrl" target="_blank" rel="noopener noreferrer">@feed.Source.Name</a>
+                · @(feed.Available ? "Tilgjengeleg" : feed.LoadedAt.HasValue ? "Lagra" : "Utilgjengeleg")
+                · @feed.Articles.Count saker
+                @if (feed.LoadedAt is { } loaded)
+                {
+                    <span>· @loaded.ToString("dd.MM. HH:mm") UTC</span>
+                }
+            </span>
+        }
     </div>
-    @if (Model.LoadedAt is { } loaded)
+    <p class="news-loaded">Oppdateringsintervall: 5 minutt ved bruk. Ved feil blir kjelda prøvd på nytt etter eitt minutt.</p>
+
+    @if (Model.Resources.Count > 0)
     {
-        <p class="news-loaded">Sist henta: <time datetime="@loaded.ToString("O")">@loaded.ToString("dd.MM.yyyy HH:mm") UTC</time>. Oppdateringsintervall: 5 minutt ved bruk.</p>
+        <section aria-labelledby="wowResourcesTitle" class="mt-4">
+            <h2 id="wowResourcesTitle" class="h5">Guidar og nyttige verktøy</h2>
+            <p class="news-muted">Direktelenkjer til kjelder og verktøy; ikkje automatiske nyheitsfeeder.</p>
+            <div class="news-list">
+                @foreach (var resource in Model.Resources)
+                {
+                    <article class="news-card">
+                        <div class="news-card-meta">
+                            @foreach (var topic in resource.Categories)
+                            {
+                                <span class="news-category">@topic</span>
+                            }
+                        </div>
+                        <h3 class="h6 mb-0"><a href="@resource.Url" target="_blank" rel="noopener noreferrer">@resource.Name</a></h3>
+                        <p>@resource.Description</p>
+                    </article>
+                }
+            </div>
+        </section>
     }
 </section>

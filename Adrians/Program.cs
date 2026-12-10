@@ -141,7 +141,7 @@ builder.Services.AddHttpClient<UptimeKumaService>(
                 "application/json");
     });
 
-builder.Services.AddHttpClient("wowhead", client =>
+builder.Services.AddHttpClient("wow-news", client =>
 {
     client.DefaultRequestHeaders.UserAgent.ParseAdd("AdriansVevside/1.0 (RSS reader)");
     client.DefaultRequestHeaders.Accept.ParseAdd("application/rss+xml, application/atom+xml, application/xml, text/xml");
