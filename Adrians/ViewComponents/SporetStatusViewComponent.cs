@@ -15,14 +15,26 @@ public sealed class SporetStatusViewComponent : ViewComponent
 
     public IViewComponentResult Invoke()
     {
-        var routes = new Dictionary<int, SporetRouteStatus>
+        var hodlekve = new Dictionary<int, SporetRouteStatus>
         {
             [10058] = new("Lysløypa Sogndal", null),
             [10059] = new("Sogndal øvre løype", null)
         };
+        var brunestegen = new Dictionary<int, SporetRouteStatus>
+        {
+            [10756] = new("Brunestegen", null)
+        };
+        return View(new[]
+        {
+            ReadArea("Hodlekve", _configuration["Sporet:StatusPath"] ?? "/app/sporet/status.json", hodlekve),
+            ReadArea("Brunestegen", _configuration["Sporet:BrunestegenStatusPath"] ?? "/app/sporet/brunestegen.json", brunestegen)
+        });
+    }
+
+    private static SporetStatusViewModel ReadArea(string name, string path, Dictionary<int, SporetRouteStatus> routes)
+    {
         DateTimeOffset? checkedAt = null;
         var stale = true;
-        var path = _configuration["Sporet:StatusPath"] ?? "/app/sporet/status.json";
 
         try
         {
@@ -64,6 +76,6 @@ public sealed class SporetStatusViewComponent : ViewComponent
             // The dashboard remains available when the local notifier is unavailable.
         }
 
-        return View(new SporetStatusViewModel(routes.Values.ToArray(), checkedAt, stale));
+        return new SporetStatusViewModel(name, routes.Values.ToArray(), checkedAt, stale);
     }
 }
