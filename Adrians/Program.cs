@@ -141,6 +141,16 @@ builder.Services.AddHttpClient<UptimeKumaService>(
                 "application/json");
     });
 
+builder.Services.AddHttpClient("wowhead", client =>
+{
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("AdriansVevside/1.0 (RSS reader)");
+    client.DefaultRequestHeaders.Accept.ParseAdd("application/rss+xml, application/atom+xml, application/xml, text/xml");
+    client.Timeout = TimeSpan.FromSeconds(10);
+    client.MaxResponseContentBufferSize = 2_000_000;
+})
+.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
+builder.Services.AddSingleton<WowNewsService>();
+
 // =======================
 // App-services
 // =======================

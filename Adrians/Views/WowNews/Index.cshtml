@@ -1,0 +1,103 @@
+@model Adrians.ViewModels.WowNewsViewModel
+@{
+    ViewData["Title"] = "WoW-nyheiter";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/digi-news.css" asp-append-version="true" />
+}
+<section aria-labelledby="newsTitle">
+    <div class="news-header">
+        <div>
+            <div class="news-kicker">Adrians / Nyheitsoversikt</div>
+            <h1 id="newsTitle" class="news-heading">WoW-nyheiter</h1>
+            <p class="news-muted mb-0">Classic Series frå Wowhead</p>
+        </div>
+        <div>
+            <a class="btn btn-outline-success" asp-controller="WowNews" asp-action="Index"
+               asp-route-q="@Model.Query" asp-route-category="@Model.Category" asp-route-days="@Model.Days">↻ Oppdater sida</a>
+        </div>
+    </div>
+
+    @if (!Model.Available)
+    {
+        <p class="news-warning" role="status">
+            @(Model.LoadedAt.HasValue
+                ? "Wowhead er mellombels utilgjengeleg. Viser sist henta nyheiter."
+                : "Fekk ikkje henta nyheiter frå Wowhead. Prøv igjen seinare.")
+        </p>
+    }
+
+    <form method="get" asp-controller="WowNews" asp-action="Index"
+          class="news-controls" role="search" aria-label="Filtrer nyheiter">
+        <label for="wowSearch" class="visually-hidden">Søk etter nyheit</label>
+        <input id="wowSearch" name="q" value="@Model.Query" class="news-search"
+               type="search" maxlength="200" placeholder="Søk i titlar og omtalar …" />
+        <label for="wowCategory" class="visually-hidden">Vel kategori</label>
+        <select id="wowCategory" name="category" class="news-select">
+            <option value="">Alle kategoriar</option>
+            @foreach (var category in Model.Categories)
+            {
+                <option value="@category" selected="@(Model.Category == category)">@category</option>
+            }
+        </select>
+        <label for="wowPeriod" class="visually-hidden">Vel tidsrom</label>
+        <select id="wowPeriod" name="days" class="news-select">
+            <option value="0" selected="@(Model.Days == 0)">Alle datoar</option>
+            <option value="1" selected="@(Model.Days == 1)">Siste døgn</option>
+            <option value="7" selected="@(Model.Days == 7)">Siste 7 dagar</option>
+            <option value="30" selected="@(Model.Days == 30)">Siste 30 dagar</option>
+        </select>
+        <button type="submit" class="btn btn-outline-success">Filtrer</button>
+        <a asp-controller="WowNews" asp-action="Index" class="btn btn-outline-secondary">Nullstill</a>
+    </form>
+
+    <p class="news-stats">@Model.Articles.Count av @Model.TotalCount saker</p>
+
+    @if (Model.Articles.Count == 0 && Model.LoadedAt.HasValue)
+    {
+        <p class="news-empty">Ingen saker passar med søket eller filtreringa.</p>
+    }
+
+    <div class="news-list">
+        @foreach (var article in Model.Articles)
+        {
+            <article class="news-card">
+                <div class="news-card-meta">
+                    @foreach (var category in article.Categories)
+                    {
+                        <span class="news-category">@category</span>
+                    }
+                    <span>Wowhead</span>
+                    @if (article.PublishedAt is { } published)
+                    {
+                        <span aria-hidden="true">·</span>
+                        <time datetime="@published.ToString("O")">@published.ToString("dd.MM.yyyy HH:mm") UTC</time>
+                    }
+                    else
+                    {
+                        <span>Ukjend dato</span>
+                    }
+                </div>
+                <h2 class="h6 mb-0">
+                    <a href="@article.Url" target="_blank" rel="noopener noreferrer">@article.Title</a>
+                </h2>
+                @if (!string.IsNullOrWhiteSpace(article.Description))
+                {
+                    <p>@article.Description</p>
+                }
+            </article>
+        }
+    </div>
+
+    <div class="news-status mt-3" aria-label="Status for nyheitskjelde">
+        <span class="source-pill @(!Model.Available ? "offline" : "")">
+            @(Model.Available ? "● Tilgjengeleg" : "○ Utilgjengeleg") · Wowhead
+        </span>
+        <a class="source-pill" href="@Adrians.Services.WowNewsService.FeedUrl" target="_blank"
+           rel="noopener noreferrer">RSS-feed</a>
+    </div>
+    @if (Model.LoadedAt is { } loaded)
+    {
+        <p class="news-loaded">Sist henta: <time datetime="@loaded.ToString("O")">@loaded.ToString("dd.MM.yyyy HH:mm") UTC</time>. Oppdateringsintervall: 5 minutt ved bruk.</p>
+    }
+</section>
