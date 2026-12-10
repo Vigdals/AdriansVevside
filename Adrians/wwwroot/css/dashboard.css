@@ -2204,3 +2204,140 @@
 @media (prefers-reduced-motion: reduce) {
     .christmas-fx { display: none; }
 }
+
+
+/* Ski grooming status */
+.dashboard-sporet-card {
+    margin-bottom: 1rem;
+}
+
+.dashboard-sporet-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+}
+
+.dashboard-ski-area {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.dashboard-ski-heading,
+.dashboard-ski-route,
+.dashboard-ski-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.dashboard-ski-heading {
+    margin-bottom: 0.8rem;
+}
+
+.dashboard-ski-heading .dashboard-card-kicker {
+    margin: 0 0 0.3rem;
+}
+
+.dashboard-ski-heading h2 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.dashboard-ski-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 650;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+.dashboard-ski-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.dashboard-ski-status.is-current {
+    color: var(--color-success);
+}
+
+.dashboard-ski-routes {
+    display: grid;
+    gap: 0.4rem;
+}
+
+.dashboard-ski-route {
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.55rem;
+    background: var(--color-bg-elevated);
+}
+
+.dashboard-ski-route-label {
+    min-width: 0;
+    display: grid;
+    gap: 0.12rem;
+}
+
+.dashboard-ski-route-label strong {
+    font-size: 0.88rem;
+    font-weight: 650;
+    color: var(--color-text);
+}
+
+.dashboard-ski-route-label span,
+.dashboard-ski-footer {
+    font-size: 0.74rem;
+    color: var(--color-text-muted);
+}
+
+.dashboard-ski-route time {
+    font-size: 0.82rem;
+    font-weight: 650;
+    color: var(--color-text);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.dashboard-ski-route.is-fresh time,
+.dashboard-ski-route.is-fresh .dashboard-ski-route-label span {
+    color: var(--color-success);
+}
+
+.dashboard-ski-empty {
+    color: var(--color-text-muted);
+}
+
+.dashboard-ski-footer {
+    margin-top: auto;
+    padding-top: 0.75rem;
+}
+
+.dashboard-ski-footer a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+}
+
+.dashboard-ski-footer a:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+    .dashboard-sporet-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 380px) {
+    .dashboard-ski-route {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+}
