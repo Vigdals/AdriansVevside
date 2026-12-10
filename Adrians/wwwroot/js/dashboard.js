@@ -334,6 +334,7 @@
         ".dashboard-updated",
         ".dashboard-top-layout",
         ".dashboard-grid-countdowns",
+        ".dashboard-sporet-card",
         ".dashboard-vigdalpi-card",
         ".dashboard-grid-links"
     ];

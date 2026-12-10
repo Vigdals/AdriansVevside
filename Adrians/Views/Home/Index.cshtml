@@ -85,6 +85,8 @@
             }
         </div>
 
+        @await Component.InvokeAsync("SporetStatus")
+
         <div class="dashboard-grid dashboard-grid-countdowns">
             @foreach (var countdown in Model.Countdowns)
             {
