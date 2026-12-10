@@ -3,47 +3,56 @@
     var oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
     var now = DateTimeOffset.UtcNow;
 }
-<article class="dashboard-card dashboard-hover-card dashboard-sporet-card">
-    <div class="dashboard-card-header dashboard-card-header-tight">
-        <p class="dashboard-card-kicker">Langrenn · Løypestatus</p>
-        <a class="dashboard-card-badge" href="https://sporet.no/" target="_blank" rel="noopener noreferrer">Sporet</a>
-    </div>
-    @foreach (var area in Model)
-    {
-    <section class="mb-3">
-    <h2 class="h5 mb-3">@area.Name</h2>
-    @if (area.IsStale)
-    {
-        <p class="dashboard-muted" role="status">Løypestatus er ikkje oppdatert.</p>
-    }
-    <div class="row g-3">
-        @foreach (var route in area.Routes)
+<section class="dashboard-sporet-card" aria-label="Løypestatus">
+    <div class="dashboard-sporet-grid">
+        @foreach (var area in Model)
         {
-            var fresh = !area.IsStale && route.LastPrepared is { } prepared &&
-                now - prepared <= TimeSpan.FromHours(6);
-            <div class="col-12 col-sm-6">
-                @if (route.Name != area.Name)
-                {
-                    <h3 class="h6">@route.Name</h3>
-                }
-                @if (route.LastPrepared is { } timestamp)
-                {
-                    <p class="mb-1 @(fresh ? "text-success" : "dashboard-muted")">
-                        @(fresh ? "Nyleg preparert" : "Siste registrerte preparering")
-                    </p>
-                    <time datetime="@timestamp.ToString("o")">@TimeZoneInfo.ConvertTime(timestamp, oslo).ToString("dd.MM.yyyy HH:mm")</time>
-                }
-                else
-                {
-                    <p class="dashboard-muted mb-0">Ingen preparering registrert.</p>
-                }
-            </div>
+            <article class="dashboard-card dashboard-hover-card dashboard-ski-area">
+                <div class="dashboard-ski-heading">
+                    <div>
+                        <p class="dashboard-card-kicker">Langrenn</p>
+                        <h2>@area.Name</h2>
+                    </div>
+                    <span class="dashboard-ski-status @(area.IsStale ? "is-stale" : "is-current")">
+                        <span class="dashboard-ski-dot" aria-hidden="true"></span>
+                        @(area.IsStale ? "Status ukjend" : "Oppdatert")
+                    </span>
+                </div>
+                <div class="dashboard-ski-routes">
+                    @foreach (var route in area.Routes)
+                    {
+                        var fresh = !area.IsStale && route.LastPrepared is { } prepared &&
+                            now - prepared <= TimeSpan.FromHours(6);
+                        <div class="dashboard-ski-route @(fresh ? "is-fresh" : "")">
+                            <div class="dashboard-ski-route-label">
+                                <strong>@(route.Name == area.Name ? "Løypenettet" : route.Name)</strong>
+                                <span>@(fresh ? "Nyleg preparert segment" : "Sist preparert segment")</span>
+                            </div>
+                            @if (route.LastPrepared is { } timestamp)
+                            {
+                                <time datetime="@timestamp.ToString("o")">@TimeZoneInfo.ConvertTime(timestamp, oslo).ToString("dd.MM.yyyy · HH:mm")</time>
+                            }
+                            else
+                            {
+                                <span class="dashboard-ski-empty">–</span>
+                            }
+                        </div>
+                    }
+                </div>
+                <div class="dashboard-ski-footer">
+                    <span>
+                        @if (!area.IsStale && area.LastChecked is { } checkedAt)
+                        {
+                            <text>Sist sjekka @TimeZoneInfo.ConvertTime(checkedAt, oslo).ToString("HH:mm")</text>
+                        }
+                        else
+                        {
+                            <text>Ingen ferske statusdata</text>
+                        }
+                    </span>
+                    <a href="https://sporet.no/" target="_blank" rel="noopener noreferrer">Sporet <span aria-hidden="true">↗</span></a>
+                </div>
+            </article>
         }
     </div>
-    @if (!area.IsStale && area.LastChecked is { } checkedAt)
-    {
-        <p class="dashboard-muted small mt-3 mb-0">Sist sjekka @TimeZoneInfo.ConvertTime(checkedAt, oslo).ToString("HH:mm") · siste registrerte segment per løype</p>
-    }
-    </section>
-    }
-</article>
+</section>
