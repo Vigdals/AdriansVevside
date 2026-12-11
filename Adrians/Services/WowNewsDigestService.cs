@@ -9,34 +9,37 @@ public static class WowNewsDigestService
     public static IReadOnlyList<WowNewsDigestItem> Create(
         IEnumerable<WowNewsArticle> articles, DateTimeOffset now)
     {
-        var recent = articles
+        var lastDay = now.AddDays(-1);
+        var ranked = articles
             .Where(article => article.IsForever &&
                 article.PublishedAt is { } published &&
                 published >= now.AddDays(-7) && published <= now)
-            .OrderByDescending(article => article.PublishedAt)
+            .Select(article => (Article: article, MarketUpdate: article.PublishedAt >= lastDay && IsMarketUpdate(article)))
+            .OrderByDescending(item => item.Article.PublishedAt >= lastDay)
+            .ThenByDescending(item => item.MarketUpdate)
+            .ThenBy(item => item.MarketUpdate ? 0 : TopicRank(item.Article))
+            .ThenByDescending(item => item.Article.PublishedAt)
+            .Select(item => new WowNewsDigestItem(item.Article,
+                item.MarketUpdate ? "Economy" :
+                    PriorityTopics.ElementAtOrDefault(TopicRank(item.Article)) ?? "Nyheiter",
+                Excerpt(item.Article)))
             .ToArray();
 
-        // Give the last 24 hours precedence; within that window prioritise
-        // hotfixes and gameplay updates, with at most one item per topic first.
-        var ranked = recent
-            .OrderByDescending(article => article.PublishedAt >= now.AddDays(-1))
-            .ThenBy(TopicRank)
-            .ThenByDescending(article => article.PublishedAt)
-            .Select(article => new WowNewsDigestItem(article,
-                PriorityTopics.FirstOrDefault(topic =>
-                    article.Categories.Contains(topic, StringComparer.OrdinalIgnoreCase)) ?? "Nyheiter",
-                Excerpt(article)))
-            .ToArray();
-
+        var latest = ranked.Where(item => item.Article.PublishedAt >= lastDay);
         var diverse = ranked.DistinctBy(item => item.Topic, StringComparer.OrdinalIgnoreCase);
-        return ranked.Where(item => item.Article.PublishedAt >= now.AddDays(-1))
-            .DistinctBy(item => item.Topic, StringComparer.OrdinalIgnoreCase)
-            .Concat(ranked.Where(item => item.Article.PublishedAt >= now.AddDays(-1)))
+        return latest.DistinctBy(item => item.Topic, StringComparer.OrdinalIgnoreCase)
+            .Concat(latest)
             .Concat(diverse).Concat(ranked)
             .DistinctBy(item => item.Article.Url, StringComparer.OrdinalIgnoreCase)
             .Take(5)
             .ToArray();
     }
+
+    private static bool IsMarketUpdate(WowNewsArticle article) =>
+        WowNewsService.Matches(article.Title,
+            @"\b(consumables?|consumes|elixirs?|flasks?|potions?|herbs?|auction house|crafting|recipes?)\b") &&
+        WowNewsService.Matches(article.Title,
+            @"\b(costs?|cheaper|prices?|durations?|reduc\w*|increas\w*|adjust\w*|chang\w*|now live)\b");
 
     private static int TopicRank(WowNewsArticle article)
     {

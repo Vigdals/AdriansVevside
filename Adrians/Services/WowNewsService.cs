@@ -13,6 +13,8 @@ public sealed class WowNewsService(
     ILogger<WowNewsService> logger)
 {
     private const int MaxFeedSize = 2_000_000;
+    public const int RefreshIntervalSeconds = 60;
+
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, SemaphoreSlim> refreshLocks = new();
 
     public async Task<IReadOnlyList<WowNewsFeed>> GetNewsAsync(CancellationToken cancellationToken) =>
@@ -37,7 +39,7 @@ public sealed class WowNewsService(
                 var articles = await ReadFeedAsync(source, cancellationToken);
                 var feed = new WowNewsFeed(source, articles, DateTimeOffset.UtcNow, true);
                 cache.Set(lastSuccessKey, feed, TimeSpan.FromHours(24));
-                cache.Set(currentKey, feed, TimeSpan.FromMinutes(5));
+                cache.Set(currentKey, feed, TimeSpan.FromSeconds(RefreshIntervalSeconds));
                 return feed;
             }
             catch (Exception ex) when (!cancellationToken.IsCancellationRequested &&
@@ -168,14 +170,14 @@ public sealed class WowNewsService(
             topics.Add("PvP");
         if (Matches(text, @"\b(paladins?|retribution|ret paladin|shockadin|librams?|seal of|judg[em]?ment|crusader strike|divine storm)\b"))
             topics.Add("Paladin");
-        if (Matches(text, @"\b(economy|auction house|gold|craft(?:ing|s|sman)?|professions?|blacksmith(?:ing)?|mining|ores?|arcane crystal|writs?|vendor prices?|recipes?|materials?)\b"))
+        if (Matches(text, @"\b(economy|auction house|gold|craft(?:ing|s|sman)?|professions?|blacksmith(?:ing)?|mining|ores?|arcane crystal|writs?|vendor prices?|recipes?|materials?|consumables?|consumes|elixirs?|flasks?|potions?|herbs?)\b"))
             topics.Add("Economy");
         if (Matches(text, @"\b(hotfix(?:es)?|patch notes?|tuning|buff(?:s|ed)?|nerf(?:s|ed)?|maintenance|bug fixes?|fixed an issue)\b"))
             topics.Add("Hotfixes");
         return topics;
     }
 
-    private static bool Matches(string text, string pattern) =>
+    internal static bool Matches(string text, string pattern) =>
         Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
     private static string? ElementText(XElement entry, string name) =>
