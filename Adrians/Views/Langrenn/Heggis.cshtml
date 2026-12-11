@@ -1,83 +1,21 @@
-﻿@{
-    ViewData["Title"] = "Heggis";
-}
-
-@section Styles {
-    <link rel="stylesheet" href="~/css/heggis.css" asp-append-version="true" />
-}
-
+@model Adrians.ViewModels.SkiAreaViewModel
 @using Adrians.ViewModels
 @{
-    var varsel = ViewData["Korttidsvarsel"] as KorttidsvarselViewModel;
-    var snow = ViewData["Snow"] as FrostSnowDepth;
+    ViewData["Title"] = "Heggis";
+    var page = new SkiAreaPageViewModel(
+        Model, "Heggis",
+        "https://sognskisenter.org/webkam/parkering/image.jpg",
+        "Parkeringa · oppdaterer kvart minutt",
+        "https://www.loyper.net/location/sognskisenter?lat=61.335538222693714&lng=7.21928243332502&zoom=14.757321853632988",
+        "Løyper.net", false);
 }
 
-<div class="container-fluid px-0">
-    <div class="row g-4 align-items-start">
-        
-        <!--- Snømengd --->
-        @if (snow is not null)
-        {
-            <partial name="_SnowDepthCard" model="snow" />
-        }
-
-        <!-- Korttidsvarsel lokasjon -->
-        <partial name="_KorttidsvarselCard" model="varsel"/>
-
-        <!-- Parkering webcam (JPEG som oppdaterer seg) -->
-        <div class="col-12 col-lg-6">
-            <div class="card border-0 shadow-sm bg-body-tertiary">
-                <div class="card-header bg-transparent border-0 pb-0">
-                    <h5 class="card-title mb-0">Parkering – webkamera</h5>
-                    <small class="text-body-secondary">Oppdaterer ca. kvart minutt</small>
-                </div>
-
-                <div class="card-body pt-3">
-                    <img id="heggis-cam"
-                         class="img-fluid rounded d-block w-100 bg-black"
-                         src="https://sognskisenter.org/webkam/parkering/image.jpg"
-                         alt="Webkamera – Heggmyrane (parkering)"
-                         loading="lazy"/>
-                </div>
-            </div>
-        </div>
-
-        <!-- Løyper.net -->
-        <div class="col-12 col-lg-6">
-            <div class="card border-0 shadow-sm bg-body-tertiary">
-                <div class="card-header bg-transparent border-0 pb-0">
-                    <h5 class="card-title mb-0">Løyper</h5>
-                    <small class="text-body-secondary">Kart og status</small>
-                </div>
-
-                <div class="card-body pt-3">
-                    <div class="rounded overflow-hidden heggis-tracks-map">
-                        <iframe class="w-100 h-100 border-0"
-                                src="https://www.loyper.net/location/sognskisenter?lat=61.335538222693714&lng=7.21928243332502&zoom=14.757321853632988"
-                                loading="lazy"
-                                allowfullscreen>
-                        </iframe>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </div>
-</div>
+<partial name="_SkiAreaPage" model="page" />
 
 @section Scripts {
     <script>
-        (function () {
-            const img = document.getElementById("heggis-cam");
-            if (!img) return;
-
-            const baseUrl = "https://sognskisenter.org/webkam/parkering/image.jpg";
-
-            function refresh() {
-                img.src = baseUrl + "?t=" + Date.now(); // cache-buster
-            }
-
-            setInterval(refresh, 60_000);
-        })();
+        const camera = document.getElementById("skiCamera");
+        const cameraUrl = camera.src;
+        setInterval(() => camera.src = cameraUrl + "?t=" + Date.now(), 60000);
     </script>
 }

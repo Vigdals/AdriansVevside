@@ -4,13 +4,13 @@
     var now = DateTimeOffset.UtcNow;
 }
 <section class="dashboard-sporet-card" aria-label="Løypestatus">
-    <div class="dashboard-sporet-grid">
+    <div class="dashboard-sporet-grid @(Model.Count == 1 ? "dashboard-sporet-single" : "")">
         @foreach (var area in Model)
         {
             <article class="dashboard-card dashboard-hover-card dashboard-ski-area">
                 <div class="dashboard-ski-heading">
                     <div>
-                        <p class="dashboard-card-kicker">Langrenn</p>
+                        <p class="dashboard-card-kicker">Siste preparering</p>
                         <h2>@area.Name</h2>
                     </div>
                     <span class="dashboard-ski-status @(area.IsStale ? "is-stale" : "is-current")">

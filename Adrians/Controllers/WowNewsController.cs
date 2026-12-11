@@ -25,7 +25,8 @@ public sealed class WowNewsController(WowNewsService newsService) : Controller
         category = categories.FirstOrDefault(value =>
             value.Equals(category, StringComparison.OrdinalIgnoreCase)) ?? string.Empty;
 
-        var cutoff = DateTimeOffset.UtcNow.AddDays(-days);
+        var now = DateTimeOffset.UtcNow;
+        var cutoff = now.AddDays(-days);
         var filtered = pool.Where(article =>
             (source.Length == 0 || article.SourceKey == source) &&
             (q.Length == 0 ||
@@ -39,7 +40,7 @@ public sealed class WowNewsController(WowNewsService newsService) : Controller
         var articles = Deduplicate(filtered).Take(180).ToArray();
         var latestForever = Deduplicate(feeds.SelectMany(feed => feed.Articles)
             .Where(article => article.IsForever));
-        var digest = WowNewsDigestService.Create(latestForever, DateTimeOffset.UtcNow);
+        var digest = WowNewsDigestService.Create(latestForever, now);
         var resources = WowNewsCatalog.Resources
             .Where(item => category.Length == 0 ||
                 item.Categories.Contains(category, StringComparer.OrdinalIgnoreCase)).ToArray();

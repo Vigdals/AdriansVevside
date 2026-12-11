@@ -11,11 +11,11 @@ public class FplController(IHttpClientFactory httpClientFactory, IMemoryCache ca
     private const string CacheKey = "fpl_deadlines";
     private const string ApiUrl = "https://fantasy.premierleague.com/api/bootstrap-static/";
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(CancellationToken ct)
     {
         if (!cache.TryGetValue(CacheKey, out List<FplMatchesModel.Event>? events))
         {
-            events = await FetchDeadlines();
+            events = await FetchDeadlines(ct);
             cache.Set(CacheKey, events, TimeSpan.FromHours(1));
         }
 
@@ -23,10 +23,10 @@ public class FplController(IHttpClientFactory httpClientFactory, IMemoryCache ca
         return View(future);
     }
 
-    private async Task<List<FplMatchesModel.Event>> FetchDeadlines()
+    private async Task<List<FplMatchesModel.Event>> FetchDeadlines(CancellationToken ct)
     {
-        var client = httpClientFactory.CreateClient();
-        var json = await client.GetStringAsync(ApiUrl);
+        using var client = httpClientFactory.CreateClient();
+        var json = await client.GetStringAsync(ApiUrl, ct);
         var root = JsonSerializer.Deserialize<JsonElement>(json);
 
         return root.GetProperty("events")

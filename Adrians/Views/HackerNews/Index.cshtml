@@ -1,13 +1,13 @@
 ﻿@model List<HackerNewsModel>?
 
-<div class="container mt-5">
+<div class="mt-3">
     <h2 class="mb-4">Top stories on Hacker News</h2>
-    <div class="row">
+    <div class="row g-3">
         @foreach (var item in Model ?? [])
         {
-            <div class="col-md-4">
-                <div class="card mb-4 shadow-sm">
-                    <div class="card-body">
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="dashboard-card h-100">
+                    <div class="d-flex flex-column">
                         <h5 class="card-title">
                             <a href="@item.url" class="hn-story-link">@item.title</a>
                         </h5>
@@ -18,5 +18,5 @@
             </div>
         }
     </div>
-    <p>*Click the score to get to comments. I think</p>
+    <p class="dashboard-muted mt-3">Click the score to read the comments.</p>
 </div>

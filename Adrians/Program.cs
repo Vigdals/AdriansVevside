@@ -150,6 +150,7 @@ builder.Services.AddHttpClient("wow-news", client =>
 })
 .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
 builder.Services.AddSingleton<WowNewsService>();
+builder.Services.AddScoped<DigiNewsService>();
 
 // =======================
 // App-services

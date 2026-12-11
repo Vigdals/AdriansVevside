@@ -1,83 +1,76 @@
 using Adrians.Services;
+using Adrians.ViewModels;
 using Microsoft.AspNetCore.Mvc;
-using System.Diagnostics;
 
 namespace Adrians.Controllers;
 
-public class LangrennController : Controller
+public class LangrennController(
+    MeteorologiskInstituttKorttidsvarselService weather,
+    FrostService frost,
+    ILogger<LangrennController> logger) : Controller
 {
-    private readonly MeteorologiskInstituttKorttidsvarselService _korttidsvarsel;
-    private readonly FrostService _frost;
-
-    public LangrennController(MeteorologiskInstituttKorttidsvarselService korttidsvarsel, FrostService frost)
-    {
-        _korttidsvarsel = korttidsvarsel;
-        _frost = frost;
-    }
-
-    public async  Task<IActionResult> Index()
+    public async Task<IActionResult> Index(CancellationToken ct)
     {
         var snowTask = Task.WhenAll(
-            _frost.GetCurrentSnowDepthAsync("Mjølversgrendi", "SN55430:0"),
-            _frost.GetCurrentSnowDepthAsync("Hafslo", "SN55550:0"),
-            _frost.GetCurrentSnowDepthAsync("Hodlekve", "SN55740:0")
-        );
+            LoadSnowAsync("Mjølversgrendi", "SN55430:0", ct),
+            LoadSnowAsync("Hafslo", "SN55550:0", ct),
+            LoadSnowAsync("Hodlekve", "SN55740:0", ct));
 
         var weatherTask = Task.WhenAll(
-            _korttidsvarsel.HentKorttidsvarselAsync("Brunestegen", 61.41811, 7.29553),
-            _korttidsvarsel.HentKorttidsvarselAsync("Heggmyrane", 61.335538222693714, 7.21928243332502),
-            _korttidsvarsel.HentKorttidsvarselAsync("Hodlekve", 61.2850818, 6.9782066)
-        );
+            LoadWeatherAsync("Brunestegen", 61.41811, 7.29553, ct),
+            LoadWeatherAsync("Heggmyrane", 61.335538222693714, 7.21928243332502, ct),
+            LoadWeatherAsync("Hodlekve", 61.2850818, 6.9782066, ct));
 
         await Task.WhenAll(snowTask, weatherTask);
-
-        ViewData["SnowStations"] = snowTask.Result;
-        ViewData["Korttidsvarslar"] = weatherTask.Result;
-
-        return View();
+        return View(new SkiOverviewViewModel(await snowTask, await weatherTask));
     }
 
-    public async Task<IActionResult> Heggis()
+    public Task<IActionResult> Heggis(CancellationToken ct) =>
+        SkiAreaAsync("Heggis", "Heggmyrane", 61.335538222693714, 7.21928243332502,
+            "Hafslo", "SN55550:0", ct);
+
+    public Task<IActionResult> Hodlekve(CancellationToken ct) =>
+        SkiAreaAsync("Hodlekve", "Hodlekve", 61.2850818, 6.9782066,
+            "Hodlekve", "SN55740:0", ct);
+
+    public async Task<IActionResult> Brunestegen(CancellationToken ct)
     {
-        ViewData["Korttidsvarsel"] =
-            await _korttidsvarsel.HentKorttidsvarselAsync(
-                "Heggmyrane",
-                61.335538222693714,
-                7.21928243332502);
-
-        ViewData["Snow"] =
-            await _frost.GetCurrentSnowDepthAsync(
-                "Hafslo",
-                "SN55550:0");
-
-        return View();
+        var forecast = await LoadWeatherAsync("Brunestegen", 61.41811, 7.29553, ct);
+        return View(new SkiAreaViewModel(forecast, null));
     }
 
-    public async Task<IActionResult> Hodlekve()
+    private async Task<IActionResult> SkiAreaAsync(string view, string location, double lat, double lon,
+        string snowLocation, string station, CancellationToken ct)
     {
-        ViewData["Korttidsvarsel"] =
-            await _korttidsvarsel.HentKorttidsvarselAsync(
-                "Hodlekve",
-                61.2850818,
-                6.9782066);
-
-        ViewData["Snow"] =
-            await _frost.GetCurrentSnowDepthAsync(
-                "Hodlekve",
-                "SN55740:0");
-
-        return View();
+        var weatherTask = LoadWeatherAsync(location, lat, lon, ct);
+        var snowTask = LoadSnowAsync(snowLocation, station, ct);
+        await Task.WhenAll(weatherTask, snowTask);
+        return View(view, new SkiAreaViewModel(await weatherTask, await snowTask));
     }
 
-    public async Task<IActionResult> Brunestegen()
+    private async Task<KorttidsvarselViewModel?> LoadWeatherAsync(string location, double lat, double lon, CancellationToken ct)
     {
-        ViewData["Korttidsvarsel"] =
-            await _korttidsvarsel.HentKorttidsvarselAsync(
-                "Brunestegen",
-                61.41811,
-                7.29553);
-
-        return View();
+        try
+        {
+            return await weather.HentKorttidsvarselAsync(location, lat, lon, ct);
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            logger.LogWarning(ex, "Klarte ikkje hente vêr for {Location}", location);
+            return null;
+        }
     }
 
+    private async Task<FrostSnowDepth?> LoadSnowAsync(string location, string station, CancellationToken ct)
+    {
+        try
+        {
+            return await frost.GetCurrentSnowDepthAsync(location, station, ct);
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            logger.LogWarning(ex, "Klarte ikkje hente snømengd for {Location}", location);
+            return null;
+        }
+    }
 }

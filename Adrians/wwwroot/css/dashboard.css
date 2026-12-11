@@ -1,3 +1,897 @@
+:root {
+    color-scheme: dark;
+    /* Graphite surfaces with a restrained sage accent. */
+    --color-bg: #111a22;
+    --color-bg-deep: #0b1219;
+    --color-bg-elevated: #1b2832;
+    --color-bg-card: #16212a;
+    --color-bg-card-hover: #1b2933;
+    --color-text: #f2f6f5;
+    --color-text-soft: #d7e0e2;
+    --color-text-muted: #aabdc2;
+    --color-border: rgba(178, 202, 207, 0.16);
+    --color-border-strong: rgba(178, 202, 207, 0.31);
+    --color-primary: #b9eb93;
+    --color-primary-strong: #a4da7e;
+    --color-secondary: #b9cfd6;
+    --color-success: #4cdaa5;
+    --color-warning: #f9c86a;
+    --color-danger: #ff8295;
+    --shadow-sm: 0 3px 12px rgba(0, 0, 0, 0.10);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.16);
+    --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.20);
+    --radius-sm: 0.65rem;
+    --radius-md: 0.95rem;
+    --radius-lg: 1.1rem;
+    --space-xs: 0.25rem;
+    --space-sm: 0.5rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --space-xl: 2rem;
+    --transition-fast: 140ms ease;
+    --transition-normal: 200ms ease;
+}
+
+/* ==========================================================
+   Grunnstil
+   ========================================================== */
+
+html {
+    position: relative;
+    min-height: 100%;
+    font-size: 16px;
+    background: var(--color-bg-deep);
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 17px;
+    }
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+    color: var(--color-text);
+    background: radial-gradient(ellipse at 50% -14rem, rgba(126, 176, 157, 0.08), transparent 44rem), var(--color-bg-deep);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 1rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+/*
+ * Sikring dersom Bootstrap-klassen framleis finst
+ * ein stad i markupen.
+ */
+body.bg-dark {
+    background-color: var(--color-bg) !important;
+}
+
+::selection {
+    color: #041013;
+    background: var(--color-primary);
+}
+
+a {
+    color: var(--color-primary);
+    text-decoration-color: rgba(184, 233, 134, 0.45);
+    text-underline-offset: 0.18em;
+    transition:
+        color var(--transition-fast),
+        text-decoration-color var(--transition-fast);
+}
+
+a:hover {
+    color: #d7f5b8;
+    text-decoration-color: currentColor;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* ==========================================================
+   Typografi
+   ========================================================== */
+
+h1,
+.h1 {
+    margin-bottom: var(--space-lg);
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+}
+
+h2,
+.h2 {
+    margin-bottom: var(--space-md);
+    font-size: clamp(1.3rem, 3vw, 2rem);
+    font-weight: 750;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+}
+
+h3,
+.h3 {
+    margin-bottom: var(--space-md);
+    font-size: 1.4rem;
+    line-height: 1.25;
+}
+
+h4,
+.h4 {
+    margin-bottom: var(--space-sm);
+    font-size: 1.15rem;
+    line-height: 1.35;
+}
+
+h5,
+.h5,
+h6,
+.h6 {
+    margin-bottom: var(--space-sm);
+    font-size: 1rem;
+    line-height: 1.45;
+}
+
+p {
+    margin-bottom: var(--space-md);
+}
+
+/* ==========================================================
+   Navbar
+   ========================================================== */
+
+.site-header {
+    /* Keep the navigation in normal document flow, not over the dashboard. */
+    position: relative;
+    z-index: 1030;
+    padding: 0.85rem clamp(0.75rem, 3vw, 2rem) 0;
+}
+
+.site-navbar {
+    width: min(1240px, 100%);
+    margin: 0 auto;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid var(--color-border) !important;
+    border-radius: var(--radius-lg);
+    background: rgba(20, 30, 39, 0.96) !important;
+    box-shadow: 0 6px 28px rgba(0, 0, 0, 0.14);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+.site-navbar .container-fluid {
+    gap: 0.4rem;
+}
+
+.site-navbar .navbar-brand {
+    position: relative;
+    margin-right: 0.8rem;
+    padding: 0.45rem 0.55rem;
+    color: var(--color-text) !important;
+    font-size: 1.07rem;
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+}
+
+.site-navbar .navbar-brand::after {
+    display: inline-block;
+    width: 0.42rem;
+    height: 0.42rem;
+    margin-left: 0.4rem;
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow: none;
+    vertical-align: 0.08em;
+    content: "";
+}
+
+.site-navbar .nav-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    margin: 0 0.025rem;
+    padding: 0.55rem 0.67rem !important;
+    color: var(--color-text-muted) !important;
+    border-radius: 0.6rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.site-navbar .nav-link:hover,
+.site-navbar .nav-link:focus-visible {
+    color: var(--color-text) !important;
+    background: rgba(185, 235, 147, 0.09);
+}
+
+.site-navbar .nav-link.active {
+    color: var(--color-primary) !important;
+    background: rgba(185, 235, 147, 0.12);
+}
+
+.site-navbar .navbar-toggler {
+    border-color: rgba(148, 163, 184, 0.22);
+    border-radius: 0.7rem;
+}
+
+.site-navbar .navbar-toggler:focus {
+    box-shadow: 0 0 0 0.2rem rgba(184, 233, 134, 0.18);
+}
+
+.site-navbar .dropdown-menu {
+    margin-top: 0.45rem !important;
+    padding: 0.4rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: #18242e;
+    box-shadow: var(--shadow-md);
+}
+
+.site-navbar .dropdown-menu .dropdown-item {
+    padding: 0.62rem 0.8rem;
+    border-radius: 0.5rem;
+    color: var(--color-text-soft);
+    font-size: 0.88rem;
+    line-height: 1.35;
+}
+
+.site-navbar .dropdown-menu .dropdown-item:hover,
+.site-navbar .dropdown-menu .dropdown-item:focus {
+    color: var(--color-text);
+    background: rgba(184, 233, 134, 0.09);
+}
+
+/* ==========================================================
+   Hovudinnhald
+   ========================================================== */
+
+.site-main {
+    flex: 1 0 auto;
+}
+
+.site-main-dashboard {
+    padding: 0;
+}
+
+/* ==========================================================
+   Knappar
+   ========================================================== */
+
+.btn {
+    min-height: 42px;
+    padding: 0.55rem 1rem;
+    border-radius: var(--radius-sm);
+    font-weight: 650;
+    transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.btn-primary {
+    color: #16200f;
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    box-shadow: none;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    color: #16200f;
+    border-color: #d7f5b8;
+    background: #d7f5b8;
+    box-shadow: none;
+}
+
+.btn-outline-dark {
+    color: var(--color-text);
+    border-color: var(--color-border-strong);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.btn-outline-dark:hover {
+    color: var(--color-text);
+    border-color: rgba(184, 233, 134, 0.45);
+    background: rgba(184, 233, 134, 0.075);
+}
+
+/* ==========================================================
+   Skjema
+   ========================================================== */
+
+.form-control,
+.form-select {
+    min-height: 42px;
+    color: var(--color-text);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-elevated);
+}
+
+.form-control:focus,
+.form-select:focus {
+    color: var(--color-text);
+    border-color: var(--color-primary);
+    background: var(--color-bg-elevated);
+    box-shadow: 0 0 0 0.2rem rgba(184, 233, 134, 0.18);
+}
+
+/* ==========================================================
+   Generelle kort
+   ========================================================== */
+
+.card {
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-card);
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.card-header {
+    border-bottom: 1px solid var(--color-border);
+    background: rgba(255, 255, 255, 0.02);
+    font-weight: 700;
+}
+
+.card-body {
+    padding: var(--space-lg);
+}
+
+@media (hover: hover) {
+    .card:hover {
+        transform: none;
+        border-color: var(--color-border-strong);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .btn:hover {
+        transform: translateY(-1px);
+    }
+}
+
+/* ==========================================================
+   Tabellar
+   ========================================================== */
+
+.table-responsive {
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+}
+
+.table {
+    --bs-table-bg: var(--color-bg-elevated);
+    --bs-table-color: var(--color-text);
+    --bs-table-border-color: var(--color-border);
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.03);
+    --bs-table-striped-color: var(--color-text);
+    --bs-table-hover-bg: rgba(185, 235, 147, 0.06);
+    --bs-table-hover-color: var(--color-text);
+}
+
+.table th,
+.table td {
+    padding:
+        var(--space-sm)
+        var(--space-md);
+    border-color: var(--color-border);
+}
+
+/* ==========================================================
+   Eksisterande hjelpeklassar
+   ========================================================== */
+
+.centerTHIS {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+}
+
+.flex-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.flex-item {
+    margin: var(--space-md);
+}
+
+.fade-in {
+    animation: fadeIn 420ms ease-out;
+}
+
+.loading {
+    opacity: 0.65;
+    pointer-events: none;
+    animation: pulse 1.5s infinite;
+}
+
+.spinner-border {
+    color: var(--color-primary);
+}
+
+.progress-bar {
+    transition: width 0.5s ease;
+}
+
+.countdown-timer {
+    font-family:
+        "Cascadia Mono",
+        "SFMono-Regular",
+        "Courier New",
+        monospace;
+    font-weight: 800;
+    transition: color var(--transition-normal);
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.event-logo {
+    width: auto;
+    height: 120px;
+    margin-bottom: 0;
+    object-fit: contain;
+}
+
+.logo-str {
+    margin-top: 10px;
+}
+
+.logo-lfi {
+    margin-top: 0;
+}
+
+.weather-icon {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+}
+
+/* ==========================================================
+   Footer på undersider
+   ========================================================== */
+
+.footer {
+    position: static;
+    flex-shrink: 0;
+    width: 100%;
+    margin-top: 2rem;
+    padding:
+        1.25rem
+        0;
+    color: var(--color-text-muted) !important;
+    border-top: 1px solid var(--color-border) !important;
+    background: transparent !important;
+    line-height: 1.5;
+}
+
+.footer a {
+    margin-left: 0.25rem;
+}
+
+/* ==========================================================
+   Fokus
+   ========================================================== */
+
+:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+/* ==========================================================
+   Animasjon
+   ========================================================== */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.55;
+    }
+}
+
+/* ==========================================================
+   Mobil
+   ========================================================== */
+
+@media (max-width: 1199.98px) {
+    .site-header {
+        padding:
+            0.5rem
+            0.5rem
+            0;
+    }
+
+    .site-navbar {
+        border-radius: 0.9rem;
+    }
+
+    .site-navbar .navbar-collapse {
+        padding:
+            0.4rem
+            0.15rem
+            0.25rem;
+    }
+
+    .site-navbar .nav-link {
+        margin:
+            0.05rem
+            0;
+        padding:
+            0.6rem
+            0.7rem !important;
+    }
+}
+
+/* ==========================================================
+   Redusert rørsle
+   ========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+    }
+
+    .btn:hover,
+    .card:hover {
+        transform: none;
+    }
+}
+
+/* Felles komponentfargar og lesbare skjema på undersidene. */
+.site-body {
+    --bs-body-color: var(--color-text);
+    --bs-body-bg: var(--color-bg-deep);
+    --bs-secondary-color: var(--color-text-muted);
+    --bs-tertiary-bg: var(--color-bg-elevated);
+    --bs-border-color: var(--color-border);
+}
+
+.site-body .card.bg-dark,
+.site-body .card.bg-secondary {
+    background: var(--color-bg-card) !important;
+}
+
+.form-control::placeholder {
+    color: var(--color-text-muted);
+    opacity: 1;
+}
+
+.form-control:disabled {
+    color: var(--color-text-muted);
+    background: var(--color-bg-deep);
+}
+
+.btn-primary:active,
+.btn-primary:disabled {
+    color: #16200f !important;
+    background: var(--color-primary-strong) !important;
+    border-color: var(--color-primary-strong) !important;
+}
+
+.site-navbar .navbar-toggler {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.site-navbar .dropdown-item {
+    padding: 0.65rem 0.85rem;
+}
+
+/* Shared forms and secondary actions. */
+.site-main:not(.site-main-dashboard) p,
+.site-main:not(.site-main-dashboard) li {
+    overflow-wrap: anywhere;
+}
+.site-main:not(.site-main-dashboard) h1 {
+    font-size: clamp(1.9rem, 3vw, 2.7rem);
+    line-height: 1.15;
+}
+.site-main:not(.site-main-dashboard) h2:not(.card-title):not(.h6):not(.h5):not(.h4) {
+    font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+    line-height: 1.25;
+}
+.site-main:not(.site-main-dashboard) .text-muted {
+    color: var(--color-text-muted) !important;
+}
+.form-select option {
+    color: var(--color-text);
+    background-color: var(--color-bg-elevated);
+}
+.form-control:focus-visible,
+.form-select:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+.btn-outline-secondary,
+.btn-secondary {
+    color: var(--color-text-soft);
+    border-color: var(--color-border-strong);
+    background: var(--color-bg-elevated);
+}
+.btn-outline-secondary:hover,
+.btn-secondary:hover {
+    color: var(--color-text);
+    border-color: var(--color-primary);
+    background: var(--color-bg-card-hover);
+}
+.table {
+    vertical-align: middle;
+}
+.table th {
+    color: var(--color-text-soft);
+    font-weight: 700;
+}
+.site-navbar .navbar-nav + .navbar-nav {
+    gap: 0.05rem;
+}
+@media (min-width: 1200px) {
+    .site-navbar .navbar-nav + .navbar-nav {
+        padding-left: 0.7rem;
+        margin-left: 0.6rem;
+        border-left: 1px solid var(--color-border);
+    }
+}
+@media (max-width: 1199.98px) {
+    .site-navbar .navbar-collapse {
+        padding: 0.65rem 0.25rem 0.3rem;
+    }
+    .site-navbar .nav-link {
+        display: flex;
+        width: 100%;
+        white-space: normal;
+        padding: 0.65rem 0.8rem !important;
+    }
+    .site-navbar .navbar-nav + .navbar-nav {
+        margin-top: 0.55rem;
+        padding-top: 0.55rem;
+        border-top: 1px solid var(--color-border);
+    }
+    .site-navbar .dropdown-menu {
+        margin-top: 0 !important;
+    }
+}
+@media (max-width: 575.98px) {
+    
+    .site-main:not(.site-main-dashboard) .card-body {
+        padding: 1.1rem;
+    }
+}
+
+/* Bootstrap 5.3: keep contextual utilities inside the site's dark palette. */
+.site-body .card.bg-body-tertiary {
+    background-color: var(--color-bg-card) !important;
+}
+
+.site-body .text-body-secondary {
+    color: var(--color-text-muted) !important;
+}
+
+.site-body .btn-outline-success {
+    --bs-btn-color: var(--color-primary);
+    --bs-btn-border-color: var(--color-border-strong);
+    --bs-btn-hover-color: var(--color-bg-deep);
+    --bs-btn-hover-bg: var(--color-primary);
+    --bs-btn-hover-border-color: var(--color-primary);
+    --bs-btn-focus-shadow-rgb: 185, 235, 147;
+    --bs-btn-active-color: var(--color-bg-deep);
+    --bs-btn-active-bg: var(--color-primary-strong);
+    --bs-btn-active-border-color: var(--color-primary-strong);
+}
+
+/* ==========================================================
+   Lys/mørk modus
+   ========================================================== */
+.site-theme-toggle {
+    order: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    min-width: 44px;
+    margin-left: auto;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 0.65rem;
+    background: var(--color-bg-elevated);
+    color: var(--color-text-soft);
+    font-size: 0.82rem;
+    font-weight: 650;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.site-theme-toggle:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+    background: var(--color-bg-card-hover);
+}
+
+.site-theme-toggle:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+.site-theme-toggle-icon {
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+@media (max-width: 1199.98px) {
+    .site-navbar .navbar-toggler {
+        order: 3;
+        margin-left: 0.4rem;
+    }
+
+    .site-navbar .navbar-collapse {
+        order: 4;
+    }
+}
+
+@media (min-width: 1200px) {
+    .site-navbar .navbar-collapse {
+        order: 1;
+    }
+
+    .site-theme-toggle {
+        margin-left: 0.65rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .site-theme-toggle-label {
+        display: none;
+    }
+}
+
+/* Light theme overrides shared color tokens and Bootstrap's color scheme. */
+:root[data-bs-theme="light"] {
+    color-scheme: light;
+    --color-bg: #f8faf9;
+    --color-bg-deep: #f5f8f6;
+    --color-bg-elevated: #edf3f0;
+    --color-bg-card: #ffffff;
+    --color-bg-card-hover: #f1f7f3;
+    --color-text: #1d3034;
+    --color-text-soft: #30494b;
+    --color-text-muted: #51676b;
+    --color-border: rgba(38, 72, 72, 0.17);
+    --color-border-strong: rgba(38, 72, 72, 0.32);
+    --color-primary: #216344;
+    --color-primary-strong: #174a33;
+    --color-secondary: #456568;
+    --color-success: #137651;
+    --color-warning: #975807;
+    --color-danger: #b52d41;
+    --shadow-sm: 0 3px 14px rgba(29, 53, 46, 0.055);
+    --shadow-md: 0 10px 28px rgba(29, 53, 46, 0.095);
+    --shadow-lg: 0 18px 44px rgba(29, 53, 46, 0.13);
+}
+
+:root[data-bs-theme="light"] body {
+    background: radial-gradient(ellipse at 50% -14rem, rgba(89, 157, 119, 0.075), transparent 44rem), var(--color-bg-deep);
+}
+
+:root[data-bs-theme="light"] body.bg-dark {
+    background-color: var(--color-bg-deep) !important;
+}
+
+:root[data-bs-theme="light"] ::selection {
+    color: #ffffff;
+}
+
+:root[data-bs-theme="light"] a:hover {
+    color: var(--color-primary-strong);
+}
+
+:root[data-bs-theme="light"] .site-navbar {
+    background: rgba(255, 255, 255, 0.97) !important;
+    box-shadow: 0 6px 22px rgba(27, 59, 46, 0.06);
+}
+
+:root[data-bs-theme="light"] .site-navbar .nav-link:hover,
+:root[data-bs-theme="light"] .site-navbar .nav-link:focus-visible {
+    background: #eaf3ed;
+}
+
+:root[data-bs-theme="light"] .site-navbar .nav-link.active {
+    background: #e2f0e7;
+}
+
+:root[data-bs-theme="light"] .site-navbar .dropdown-menu {
+    background: #ffffff;
+}
+
+:root[data-bs-theme="light"] .site-navbar .dropdown-menu .dropdown-item:hover,
+:root[data-bs-theme="light"] .site-navbar .dropdown-menu .dropdown-item:focus {
+    background: #eaf3ed;
+}
+
+:root[data-bs-theme="light"] .btn-primary,
+:root[data-bs-theme="light"] .btn-primary:hover,
+:root[data-bs-theme="light"] .btn-primary:focus,
+:root[data-bs-theme="light"] .btn-primary:active,
+:root[data-bs-theme="light"] .btn-primary:disabled {
+    color: #ffffff !important;
+}
+
+:root[data-bs-theme="light"] .btn-primary:hover,
+:root[data-bs-theme="light"] .btn-primary:focus {
+    background: var(--color-primary-strong);
+    border-color: var(--color-primary-strong);
+}
+
+:root[data-bs-theme="light"] .btn-outline-dark {
+    background: #ffffff;
+}
+
+:root[data-bs-theme="light"] .btn-outline-dark:hover {
+    border-color: var(--color-primary);
+    background: #eaf3ed;
+}
+
+:root[data-bs-theme="light"] .card-header {
+    background: #f8faf9;
+}
+
+:root[data-bs-theme="light"] .table {
+    --bs-table-striped-bg: #f3f8f5;
+    --bs-table-hover-bg: #eaf3ed;
+}
+
+:root[data-bs-theme="light"] .site-body .btn-outline-success {
+    --bs-btn-focus-shadow-rgb: 33, 99, 68;
+}
+
+:root[data-bs-theme="light"] .form-control:focus,
+:root[data-bs-theme="light"] .form-select:focus {
+    box-shadow: 0 0 0 0.2rem rgba(33, 99, 68, 0.15);
+}
+
 /* ==========================================================
    Dashboard shell
    ========================================================== */
@@ -11,7 +905,6 @@
     width: min(1240px, 100%);
     margin: 0 auto;
 }
-
 
 /* ==========================================================
    Dashboard header
@@ -34,7 +927,6 @@
     backdrop-filter: none;
     border-bottom: 1px solid var(--color-border);
 }
-
 
     .dashboard-header h1 {
         margin: 0;
@@ -92,7 +984,6 @@
     color: var(--color-text-muted);
 }
 
-
 /* ==========================================================
    Labels
    ========================================================== */
@@ -110,7 +1001,6 @@
 .dashboard-card-kicker {
     line-height: 1.15;
 }
-
 
 /* ==========================================================
    Layout
@@ -159,7 +1049,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-
 /* ==========================================================
    Kort
    ========================================================== */
@@ -184,8 +1073,6 @@
 .dashboard-alert {
     padding: 1.35rem;
 }
-
-
 
 @media (hover: hover) {
     .dashboard-card:hover,
@@ -241,7 +1128,6 @@
 .dashboard-alert {
     margin-bottom: 1rem;
 }
-
 
 /* ==========================================================
    Vêr
@@ -363,7 +1249,6 @@
         font-weight: 650;
     }
 
-
 /* ==========================================================
    Kampkort
    ========================================================== */
@@ -479,7 +1364,6 @@
     line-height: 1;
 }
 
-
 /* ==========================================================
    Tømmekalender
    ========================================================== */
@@ -582,7 +1466,6 @@
     white-space: nowrap;
 }
 
-
 /* Avfallstype */
 
 .dashboard-waste-rest
@@ -614,7 +1497,6 @@
 .dashboard-waste-icon {
     background: rgba(251, 191, 36, 0.15);
 }
-
 
 /* Prioritet */
 
@@ -652,7 +1534,6 @@
 .dashboard-waste-days {
     color: #fda4af;
 }
-
 
 /* ==========================================================
    VigdalPi
@@ -722,7 +1603,6 @@
     margin: 0;
     font-size: 0.76rem;
 }
-
 
 /* Tenester */
 
@@ -809,7 +1689,6 @@
     background: #64748b;
 }
 
-
 /* Systemdata */
 
 .dashboard-vigdalpi-metrics {
@@ -848,7 +1727,6 @@
         white-space: nowrap;
         font-variant-numeric: tabular-nums;
     }
-
 
 /* Deploy */
 
@@ -912,7 +1790,6 @@
     box-shadow: 0 0 12px rgba(251, 113, 133, 0.55);
 }
 
-
 /* ==========================================================
    Countdown
    ========================================================== */
@@ -965,7 +1842,6 @@
     letter-spacing: -0.045em;
     font-variant-numeric: tabular-nums;
 }
-
 
 /* ==========================================================
    Lenkekort
@@ -1025,7 +1901,6 @@
         }
 }
 
-
 /* ==========================================================
    Debug-knappar
    ========================================================== */
@@ -1043,7 +1918,6 @@
         border-color: rgba(184, 233, 134, 0.45);
         background: rgba(184, 233, 134, 0.065);
     }
-
 
 /* ==========================================================
    Footer
@@ -1065,7 +1939,6 @@
     .dashboard-footer a {
         color: var(--color-text-muted);
     }
-
 
 /* ==========================================================
    Tablet
@@ -1092,7 +1965,6 @@
         grid-template-columns: 1fr;
     }
 }
-
 
 /* ==========================================================
    Mobil / smal tablet
@@ -1132,13 +2004,11 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-
     .dashboard-footer {
         align-items: flex-start;
         flex-direction: column;
     }
 }
-
 
 /* ==========================================================
    Mobil
@@ -1230,7 +2100,6 @@
     }
 }
 
-
 /* ==========================================================
    Redusert rørsle
    ========================================================== */
@@ -1243,7 +2112,6 @@
         transform: none;
     }
 }
-
 
 /* Avgrens lange namn til kortet, også ved forstørring. */
 .dashboard-weather-summary > div,
@@ -1260,22 +2128,6 @@
 
 .dashboard-link-card {
     overflow-wrap: anywhere;
-}
-
-@media (min-width: 1100px) {
-    .dashboard-top-layout {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-areas: "weather waste" "matches matches";
-        align-items: start;
-    }
-
-    .dashboard-weather-compact {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .dashboard-waste-items {
-        grid-template-columns: minmax(0, 1fr);
-    }
 }
 
 @media (max-width: 560px) {
@@ -1306,7 +2158,6 @@
         font-size: clamp(1.15rem, 6vw, 1.75rem);
     }
 }
-
 
 /* ----------------------------------------------------------
    Editorial dashboard. Data first, decoration second.
@@ -1743,8 +2594,6 @@
     background: transparent;
 }
 
-
-
 /* ============================================
    WEATHER EASTER EGGS
    ============================================ */
@@ -1796,7 +2645,6 @@
     width: 110px;
     height: 110px;
     border-radius: 50%;
-
     background: radial-gradient(
         circle at 40% 35%,
         #fff9db 0%,
@@ -1804,7 +2652,6 @@
         #ffc54a 75%,
         #f6a52f 100%
     );
-
     box-shadow:
         0 0 35px rgba(255, 209, 83, 0.6),
         0 0 90px rgba(255, 191, 62, 0.35);
@@ -1814,19 +2661,15 @@
     content: "";
     position: absolute;
     inset: -38px;
-
     background: repeating-conic-gradient(
         rgba(255, 205, 76, 0.5) 0deg 9deg,
         transparent 9deg 30deg
     );
-
     border-radius: 50%;
-
     -webkit-mask: radial-gradient(
         transparent 0 42%,
         black 45% 100%
     );
-
     mask: radial-gradient(
         transparent 0 42%,
         black 45% 100%
@@ -1838,7 +2681,6 @@
     width: 380px;
     height: 380px;
     border-radius: 50%;
-
     background: radial-gradient(
         circle,
         rgba(255, 218, 108, 0.26),
@@ -1852,7 +2694,6 @@
     width: 5px;
     height: 5px;
     border-radius: 50%;
-
     background: #ffe799;
     box-shadow: 0 0 12px #ffcb52;
 }
@@ -1866,16 +2707,13 @@
     top: 0;
     display: block;
     width: 2px;
-
     border-radius: 999px;
-
     background: linear-gradient(
         to bottom,
         transparent,
         rgba(145, 203, 255, 0.5),
         rgba(145, 203, 255, 0.95)
     );
-
     box-shadow: 0 0 4px rgba(116, 189, 255, 0.25);
 }
 
@@ -1887,11 +2725,8 @@
     position: absolute;
     top: 0;
     display: block;
-
     color: #e5f4ff;
-    text-shadow:
-        0 0 6px rgba(218, 239, 255, 0.65);
-
+    text-shadow: 0 0 6px rgba(218, 239, 255, 0.65);
     line-height: 1;
     font-family: system-ui, sans-serif;
 }
@@ -1904,12 +2739,9 @@
     position: absolute;
     display: block;
     height: 65px;
-
     background: rgba(176, 192, 207, 0.7);
     border-radius: 999px;
-
     filter: blur(3px);
-
     box-shadow: 0 8px 30px rgba(77, 96, 112, 0.15);
 }
 
@@ -2205,7 +3037,6 @@
     .christmas-fx { display: none; }
 }
 
-
 /* Ski grooming status */
 .dashboard-sporet-card {
     margin-bottom: 1rem;
@@ -2215,6 +3046,10 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.85rem;
+}
+
+.dashboard-sporet-single {
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .dashboard-ski-area {
@@ -2340,4 +3175,108 @@
         flex-direction: column;
         gap: 0.25rem;
     }
+}
+
+/* Felles kortlister og filter – same komponentar som dashboardet. */
+.site-subpage-footer {
+    padding-inline: clamp(1rem, 3vw, 2rem);
+}
+.site-subpage-footer .dashboard-footer { margin-top: 0; }
+.site-main:not(.site-main-dashboard) .dashboard-card h2 { font-size: 1.05rem; }
+.site-main:not(.site-main-dashboard) .dashboard-card h2.h4 { font-size: 1.15rem; }
+.news-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .7rem;
+    margin-block: 1rem;
+}
+.news-controls .news-search {
+    flex: 1 1 16rem;
+    min-width: 0;
+}
+.news-controls .news-select {
+    width: auto;
+    max-width: 100%;
+    flex: 1 1 9rem;
+}
+.news-list {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+}
+.news-card {
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+    overflow-wrap: anywhere;
+}
+.news-card[hidden] { display: none !important; }
+.site-main .news-card h2, .site-main .news-card h3 { font-size: 1.05rem; }
+.news-card p { margin: 0; color: var(--color-text-muted); font-size: .87rem; }
+.news-card-meta, .news-status {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .45rem;
+}
+.news-card-meta { font-size: .76rem; color: var(--color-text-muted); }
+.news-card-meta .dashboard-card-badge, .news-status .dashboard-card-badge {
+    flex: 0 1 auto;
+}
+.news-status { margin-bottom: 1rem; }
+.source-pill.offline { color: var(--color-danger); }
+.source-pill.stale, .news-warning { color: var(--color-warning); }
+.news-warning { border-color: var(--color-warning); }
+.digest-item { border-top: 1px solid var(--color-border); overflow-wrap: anywhere; }
+.digest-item:last-child { padding-bottom: 0 !important; }
+.barca-team-logo { width: 50px; height: 50px; object-fit: contain; }
+
+/* Felles responsiv layout for alle vanlege sider. */
+.dashboard-card, .dashboard-grid > *, .card, .dashboard-header > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.dashboard-header {
+    flex-wrap: wrap;
+}
+.news-controls > * {
+    max-width: 100%;
+}
+.barca-team-logo {
+    flex-shrink: 0;
+}
+@media (max-width: 480px) {
+    .news-controls > .form-control,
+    .news-controls > .form-select {
+        flex-basis: 100%;
+    }
+    .news-controls > .btn {
+        flex: 1 1 auto;
+    }
+}
+
+/* Langrenn: same kort som dashboardet, utan tomme grid-rader. */
+.ski-area-layout .dashboard-sporet-card {
+    margin-bottom: 0;
+}
+.ski-camera {
+    display: block;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    background: var(--color-bg-deep);
+}
+.ski-weather-icon {
+    width: 3rem;
+    height: 3rem;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+.ski-map-toggle {
+    color: var(--color-primary);
+    font-size: .9rem;
+    cursor: pointer;
+    padding-block: .35rem;
+}
+.ski-map-toggle:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
 }

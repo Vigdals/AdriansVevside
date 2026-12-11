@@ -1,73 +1,57 @@
-﻿@model Adrians.ViewModels.KorttidsvarselViewModel
+@model Adrians.ViewModels.KorttidsvarselViewModel?
 @using Adrians.Helpers
 
-@{
-    var iconCode = MetIconHelper.GetIconFile(Model.SymbolCode);
-    var iconUrl = Url.Content($"~/assets/met-icons/svg/{iconCode}.svg");
-    var fallbackUrl = Url.Content("~/assets/met-icons/svg/unknown.svg");
-}
-
-<div class="col-12 col-lg-6">
-    <div class="card border-0 shadow-sm bg-body-tertiary mb-4">
-        <div class="card-body">
-
-            <div class="d-flex justify-content-between align-items-start">
-                <div class="d-flex align-items-center gap-2">
-                    <img src="@iconUrl"
-                         alt="@Model.SymbolCode"
-                         class="weather-icon"
-                         loading="lazy"
-                         onerror="this.onerror=null;this.src='@fallbackUrl';"/>
-
-                    <div>
-                        <h5 class="mb-1">@Model.LocationName – no</h5>
-                        <small class="text-body-secondary">
-                            Oppdatert @Model.UpdatedAt.ToLocalTime().ToString("HH:mm")
-                        </small>
-                    </div>
-                </div>
-
-                <span class="badge text-bg-secondary">met.no</span>
-            </div>
-
-            <hr/>
-
-            <div class="row text-center g-3">
-                <div class="col-6 col-md-3">
-                    <div class="fw-semibold">🌡 Temperatur</div>
-                    <div>@Model.TemperatureC?.ToString("0.#") °C</div>
-                </div>
-
-                <div class="col-6 col-md-3">
-                    <div class="fw-semibold">💨 Vind</div>
-                    <div>@Model.WindSpeedMs?.ToString("0.#") m/s</div>
-                </div>
-
-                <div class="col-6 col-md-3">
-                    <div class="fw-semibold">💨 Kast</div>
-                    <div>@Model.WindGustMs?.ToString("0.#") m/s</div>
-                </div>
-
-                <div class="col-6 col-md-3">
-                    <div class="fw-semibold">🌧 Nedbør neste time</div>
-                    <div>
-                        @if (Model.PrecipNext1hMm is > 0)
-                        {
-                            <strong>@Model.PrecipNext1hMm?.ToString("0.#") mm</strong>
-
-                            @if (Model.TemperatureC <= 0)
-                            {
-                                <span class="text-info ms-1">(snø)</span>
-                            }
-                        }
-                        else
-                        {
-                            <span>0 mm</span>
-                        }
-                    </div>
+<article class="dashboard-card">
+    @if (Model is null)
+    {
+        <p class="dashboard-card-kicker">Vêr</p>
+        <p class="dashboard-muted mb-0">Klarte ikkje hente vêr akkurat no.</p>
+    }
+    else
+    {
+        var iconUrl = Url.Content($"~/assets/met-icons/svg/{MetIconHelper.GetIconFile(Model.SymbolCode)}.svg");
+        var fallbackUrl = Url.Content("~/assets/met-icons/svg/unknown.svg");
+        <header class="dashboard-card-header flex-wrap">
+            <div class="d-flex align-items-center gap-2">
+                <img src="@iconUrl" alt="" class="ski-weather-icon"
+                     onerror="this.onerror=null;this.src='@fallbackUrl';" />
+                <div>
+                    <p class="dashboard-card-kicker">Vêr akkurat no</p>
+                    <h2>@Model.LocationName</h2>
+                    <span class="dashboard-muted small">Oppdatert @TimeZoneInfo.ConvertTime(Model.UpdatedAt, TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo")).ToString("HH:mm")</span>
                 </div>
             </div>
-
+            <span class="dashboard-card-badge">met.no</span>
+        </header>
+        <div class="row g-2">
+            <div class="col-6">
+                <div class="dashboard-weather-metric h-100">
+                    <span>Temperatur</span>
+                    <strong>@(Model.TemperatureC?.ToString("0.#") ?? "–") °C</strong>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="dashboard-weather-metric h-100">
+                    <span>Vind</span>
+                    <strong>@(Model.WindSpeedMs?.ToString("0.#") ?? "–") m/s</strong>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="dashboard-weather-metric h-100">
+                    <span>Vindkast</span>
+                    <strong>@(Model.WindGustMs?.ToString("0.#") ?? "–") m/s</strong>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="dashboard-weather-metric h-100">
+                    <span>Nedbør neste time</span>
+                    <strong>@(Model.PrecipNext1hMm?.ToString("0.#") ?? "–") mm</strong>
+                    @if (Model.PrecipNext1hMm > 0 && Model.TemperatureC <= 0)
+                    {
+                        <span>Kan kome som snø</span>
+                    }
+                </div>
+            </div>
         </div>
-    </div>
-</div>
+    }
+</article>

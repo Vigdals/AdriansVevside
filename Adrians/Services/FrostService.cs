@@ -39,7 +39,7 @@ public sealed class FrostService
         if (string.IsNullOrWhiteSpace(clientId) || string.IsNullOrWhiteSpace(clientSecret))
             throw new InvalidOperationException("Missing Frost credentials.");
 
-        var client = _httpClientFactory.CreateClient("frost");
+        using var client = _httpClientFactory.CreateClient("frost");
         var auth = Convert.ToBase64String(Encoding.ASCII.GetBytes($"{clientId}:{clientSecret}"));
         client.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Basic", auth);

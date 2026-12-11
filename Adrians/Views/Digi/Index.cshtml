@@ -1,26 +1,25 @@
-@model Adrians.Controllers.DigiNewsViewModel
+@model Adrians.ViewModels.DigiNewsViewModel
 @{
     ViewData["Title"] = "Teknologi og sikkerheit";
     var failed = Model.Sources.Count(source => !source.Available);
 }
-@section Styles {
-    <link rel="stylesheet" href="~/css/digi-news.css" asp-append-version="true" />
-}
+
 <section aria-labelledby="newsTitle">
-    <div class="news-header">
+    <div class="dashboard-header flex-wrap">
         <div>
-            <div class="news-kicker">Adrians / Nyheitsoversikt</div>
+            <div class="dashboard-card-kicker">Adrians / Nyheitsoversikt</div>
+            <h1 id="newsTitle" class="mb-0">Teknologi og sikkerheit</h1>
         </div>
         <div class="text-end">
-            <a class="btn btn-outline-success" asp-controller="Digi" asp-action="Index" aria-label="Hent oppdaterte nyheiter">↻ Oppdater sida</a>
+            <a class="btn btn-outline-secondary" asp-controller="Digi" asp-action="Index" aria-label="Hent oppdaterte nyheiter">↻ Oppdater sida</a>
         </div>
     </div>
 
     <div class="news-controls" role="search" aria-label="Filtrer nyheiter">
         <label for="newsSearch" class="visually-hidden">Søk etter nyheit</label>
-        <input id="newsSearch" class="news-search" type="search" placeholder="Søk i titlar, omtalar og kjelder …" autocomplete="off" />
+        <input id="newsSearch" class="form-control news-search" type="search" placeholder="Søk i titlar, omtalar og kjelder …" autocomplete="off" />
         <label for="newsSource" class="visually-hidden">Vel kjelde</label>
-        <select id="newsSource" class="news-select">
+        <select id="newsSource" class="form-select news-select">
             <option value="">Alle kjelder</option>
             @foreach (var source in Model.Sources)
             {
@@ -28,14 +27,14 @@
             }
         </select>
         <label for="newsCategory" class="visually-hidden">Vel kategori</label>
-        <select id="newsCategory" class="news-select">
+        <select id="newsCategory" class="form-select news-select">
             <option value="">Alle kategoriar</option>
             <option value="Varsel">Varsel</option>
             <option value="Sikkerheit">Sikkerheit</option>
             <option value="Utvikling">Utvikling</option>
         </select>
         <label for="newsPeriod" class="visually-hidden">Vel tidsrom</label>
-        <select id="newsPeriod" class="news-select">
+        <select id="newsPeriod" class="form-select news-select">
             <option value="0">Alle datoar</option>
             <option value="1">Siste døgn</option>
             <option value="7">Siste 7 dagar</option>
@@ -43,15 +42,16 @@
         </select>
     </div>
 
-    <div id="newsList" class="news-list">
+    <p id="newsCount" class="dashboard-muted small" aria-live="polite">@Model.Articles.Count saker</p>
+    <div id="newsList" class="dashboard-grid news-list">
         @foreach (var article in Model.Articles)
         {
-            <article class="news-card"
+            <article class="dashboard-card news-card"
                      data-source="@article.SourceKey"
                      data-category="@article.Category"
                      data-date="@(article.PublishedAt?.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "")">
                 <div class="news-card-meta">
-                    <span class="news-category">@article.Category</span>
+                    <span class="dashboard-card-badge">@article.Category</span>
                     <span>@article.SourceName</span>
                     <span aria-hidden="true">·</span>
                     @if (article.PublishedAt is { } published)
@@ -74,12 +74,12 @@
             </article>
         }
     </div>
-    <p id="newsEmpty" class="news-empty" @(Model.Articles.Count == 0 ? "" : "hidden")>Ingen saker passar med søket eller filtreringa. Prøv eit anna filter.</p>
+    <p id="newsEmpty" class="dashboard-muted news-empty" hidden="@(Model.Articles.Count != 0)">Ingen saker passar med søket eller filtreringa. Prøv eit anna filter.</p>
 
-        <div class="news-status" aria-label="Status for nyheitskjelder">
+    <div class="news-status" aria-label="Status for nyheitskjelder">
         @foreach (var source in Model.Sources)
         {
-            <span class="source-pill @(!source.Available ? "offline" : "")"
+            <span class="dashboard-card-badge source-pill @(!source.Available ? "offline" : "")"
                   title="@(source.Available ? "Kjelde tilgjengeleg" : "Kjelde utilgjengeleg")">
                 @(source.Available ? "●" : "○") @source.Name
                 <span aria-label="Tal på saker">(@source.ArticleCount)</span>

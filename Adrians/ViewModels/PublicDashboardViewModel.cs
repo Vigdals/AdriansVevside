@@ -34,12 +34,6 @@ public sealed class PublicDashboardViewModel
         init;
     }
 
-    public required IReadOnlyList<DashboardInfoCardViewModel> InfoCards
-    {
-        get;
-        init;
-    }
-
     public required IReadOnlyList<DashboardLinkViewModel> Links
     {
         get;
@@ -62,17 +56,6 @@ public sealed class DashboardCountdownViewModel
     public string? BildeUrl { get; init; }
 
     public string? AltTekst { get; init; }
-}
-
-public sealed class DashboardInfoCardViewModel
-{
-    public required string Tittel { get; init; }
-
-    public required string Verdi { get; init; }
-
-    public required string Tekst { get; init; }
-
-    public string? Ikon { get; init; }
 }
 
 public sealed class DashboardLinkViewModel
