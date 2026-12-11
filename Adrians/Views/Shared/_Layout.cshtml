@@ -20,7 +20,7 @@
     var mainClass =
         isHomeIndex
             ? "site-main site-main-dashboard"
-            : "site-main container-fluid px-4 py-3";
+            : "site-main";
 }
 <!DOCTYPE html>
 <html lang="nn" data-bs-theme="dark">
@@ -40,7 +40,7 @@
     <script src="~/js/theme-init.js" asp-append-version="true"></script>
     <link rel="icon" type="image/x-icon" href="~/favicon.ico" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
     @await RenderSectionAsync(
         "Styles",
         required: false)
@@ -149,24 +149,18 @@
         }
         else
         {
-            <div class="container">
-                @RenderBody()
+            <div class="public-dashboard fade-in">
+                <div class="dashboard-shell">
+                    @RenderBody()
+                </div>
             </div>
         }
     </main>
     @if (!isHomeIndex)
     {
-        <footer class="footer" role="contentinfo">
-            <div class="container">
-                <span>
-                    © @DateTime.Now.Year · Adrians
-                </span>
-                <span aria-hidden="true">
-                    ·
-                </span>
-                <a href="https://github.com/Vigdals/AdriansVevside" target="_blank" rel="noopener noreferrer">
-                    GitHub
-                </a>
+        <footer class="site-subpage-footer" role="contentinfo">
+            <div class="dashboard-shell dashboard-footer">
+                <span>© @DateTime.Now.Year · Adrians · <a href="https://github.com/Vigdals/AdriansVevside" target="_blank" rel="noopener noreferrer">GitHub</a></span>
             </div>
         </footer>
     }
