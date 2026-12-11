@@ -37,19 +37,20 @@ public sealed class WowNewsController(WowNewsService newsService) : Controller
             (days == 0 || article.PublishedAt >= cutoff));
 
         var articles = Deduplicate(filtered).Take(180).ToArray();
+        var latestForever = Deduplicate(feeds.SelectMany(feed => feed.Articles)
+            .Where(article => article.IsForever));
+        var digest = WowNewsDigestService.Create(latestForever, DateTimeOffset.UtcNow);
         var resources = WowNewsCatalog.Resources
             .Where(item => category.Length == 0 ||
                 item.Categories.Contains(category, StringComparer.OrdinalIgnoreCase)).ToArray();
         return View(new WowNewsViewModel(articles, feeds, resources, categories, q, category,
-            source, scope, days, Deduplicate(pool).Count()));
+            source, scope, days, Deduplicate(pool).Count(), digest));
     }
 
     private static IEnumerable<WowNewsArticle> Deduplicate(IEnumerable<WowNewsArticle> articles) =>
         articles.OrderByDescending(article => article.PublishedAt)
-            .ThenBy(article => article.SourceKey == "reddit" ? 1 : 0)
             .DistinctBy(article => new Uri(article.Url).GetLeftPart(UriPartial.Query).TrimEnd('/'),
                 StringComparer.OrdinalIgnoreCase)
-            .DistinctBy(article => article.SourceKey == "reddit" ? article.Url :
-                Regex.Replace(article.Title.ToLowerInvariant(), @"[^\p{L}\p{N}]+", " ").Trim(),
+            .DistinctBy(article => Regex.Replace(article.Title.ToLowerInvariant(), @"[^\p{L}\p{N}]+", " ").Trim(),
                 StringComparer.OrdinalIgnoreCase);
 }

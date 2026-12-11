@@ -14,3 +14,5 @@ public sealed record WowNewsFeed(
 
 public sealed record WowNewsResource(string Name, string Url, string Description,
     IReadOnlyList<string> Categories);
+
+public sealed record WowNewsDigestItem(WowNewsArticle Article, string Topic, string Excerpt);

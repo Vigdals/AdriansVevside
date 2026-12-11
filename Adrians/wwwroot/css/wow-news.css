@@ -261,3 +261,51 @@
         transition: none;
     }
 }
+
+/* Compact news digest, scoped to WoW news in both themes. */
+:root .wow-news .wow-digest {
+    margin-bottom: 1rem;
+    padding: clamp(.9rem, 2vw, 1.35rem);
+    background: var(--wow-panel);
+    border: 1px solid var(--wow-border);
+    border-inline-start: 3px solid var(--wow-gold);
+    border-radius: 4px;
+    box-shadow: var(--wow-shadow);
+}
+
+:root .wow-news .wow-digest-list {
+    list-style: none;
+    padding: 0;
+    margin: .75rem 0 0;
+}
+
+:root .wow-news .wow-digest-list li {
+    padding: .65rem 0;
+    border-top: 1px solid var(--wow-border);
+    overflow-wrap: anywhere;
+}
+
+:root .wow-news .wow-digest-list li:last-child {
+    padding-bottom: 0;
+}
+
+:root .wow-news .wow-digest-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .35rem .6rem;
+    color: var(--wow-muted);
+    font-size: .78rem;
+    margin-bottom: .25rem;
+}
+
+:root .wow-news .wow-digest-title {
+    color: var(--wow-gold-light);
+    font-weight: 600;
+}
+
+:root .wow-news .wow-digest-list p {
+    margin: .25rem 0 0;
+    font-size: .9rem;
+    color: var(--wow-text);
+}

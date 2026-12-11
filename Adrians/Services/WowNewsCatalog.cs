@@ -5,11 +5,7 @@ public static class WowNewsCatalog
     public static IReadOnlyList<WowNewsSource> Sources { get; } =
     [
         new("wowhead", "Wowhead", "https://www.wowhead.com/news/rss/classic-series"),
-        new("foreverera", "The Forever Era", "https://theforeverera.com/en/blue.xml", true),
-        new("campfire", "WoW Campfire", "https://wowcampfire.com/blue-tracker/feed.xml", true),
-        new("foreverinfo", "WoW Forever Info", "https://wowforeverinfo.com/blue-tracker/rss.xml", true),
-        new("raiddex", "RaidDex", "https://raiddex.com/en/wow-forever/news.xml"),
-        new("reddit", "r/wowforever", "https://www.reddit.com/r/wowforever/.rss")
+        new("foreverera", "The Forever Era – Blue Posts", "https://theforeverera.com/en/blue.xml", true)
     ];
 
     public static IReadOnlyList<string> Topics { get; } =

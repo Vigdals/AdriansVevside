@@ -20,6 +20,53 @@
            asp-route-days="@Model.Days">↻ Oppdater sida</a>
     </div>
 
+    <section class="wow-digest" aria-labelledby="wowDigestTitle">
+        <div class="wow-digest-header">
+            <div>
+                <div class="news-kicker">På 60 sekund</div>
+                <h2 id="wowDigestTitle" class="h4 mb-1">Det viktigaste i Azeroth</h2>
+                <p class="news-muted mb-0">Siste 7 dagar · berre Forever · automatisk utval og korte RSS-utdrag, uavhengig av filtera under.</p>
+            </div>
+        </div>
+        @if (unavailable > 0)
+        {
+            <p class="news-muted mt-2 mb-0">Oppsummeringa kan vere ufullstendig: @unavailable av @Model.Sources.Count kjelder er utilgjengelege.</p>
+        }
+        @if (Model.Digest.Count == 0)
+        {
+            <p class="news-muted mt-3 mb-0">Ingen daterte Forever-nyheiter dei siste sju dagane.</p>
+        }
+        else
+        {
+            <ul class="wow-digest-list">
+                @foreach (var item in Model.Digest)
+                {
+                    var article = item.Article;
+                    var stale = Model.Sources.Any(feed => feed.Source.Key == article.SourceKey && !feed.Available);
+                    <li>
+                        <div class="wow-digest-meta">
+                            <span class="news-category">@item.Topic</span>
+                            <span>@article.SourceName</span>
+                            @if (article.PublishedAt is { } published)
+                            {
+                                <time datetime="@published.ToString("O")">@published.ToString("dd.MM. HH:mm") UTC</time>
+                            }
+                            @if (stale)
+                            {
+                                <span class="source-pill stale">Lagra</span>
+                            }
+                        </div>
+                        <a class="wow-digest-title" href="@article.Url" target="_blank" rel="noopener noreferrer">@article.Title</a>
+                        @if (item.Excerpt.Length > 0)
+                        {
+                            <p>@item.Excerpt</p>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
     <nav class="wow-topics" aria-label="Nyheitstema">
         <a class="btn @(Model.Category.Length == 0 ? "btn-success" : "btn-outline-success")"
            aria-current="@(Model.Category.Length == 0 ? "page" : null)"
