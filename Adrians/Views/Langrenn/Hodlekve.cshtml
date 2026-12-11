@@ -1,24 +1,20 @@
-﻿@{
-    ViewData["Title"] = "Hodlekve";
-}
-@using Adrians.ViewModels
+@model Adrians.ViewModels.SkiAreaViewModel
 @{
-    var varsel = ViewData["Korttidsvarsel"] as KorttidsvarselViewModel;
-    var snow = ViewData["Snow"] as FrostSnowDepth;
+    ViewData["Title"] = "Hodlekve";
 }
 
 <div class="container-fluid px-0">
     <div class="row g-4 align-items-start">
 
-        <!--- Snømengd --->
-        @if (snow is not null)
+        <!-- Snømengd -->
+        @if (Model.Snow is not null)
         {
-            <partial name="_SnowDepthCard" model="snow" />
+            <partial name="_SnowDepthCard" model="Model.Snow" />
         }
 
 
         <!-- Korttidsvarsel lokasjon -->
-        <partial name="_KorttidsvarselCard" model="varsel" />
+        <partial name="_KorttidsvarselCard" model="Model.Forecast" />
 
         <!-- Webcam (MJPEG) -->
         <div class="col-12 col-lg-6">
@@ -47,7 +43,7 @@
 
                 <div class="card-body pt-3">
                     <div class="ratio ratio-4x3 rounded overflow-hidden">
-                        <iframe class="border-0"
+                        <iframe title="Løypekart for Hodlekve" class="border-0"
                                 src="https://skisporet.no/setView/61.2850818/6.9782066/14/norges_grunnkart"
                                 loading="lazy"
                                 allowfullscreen>

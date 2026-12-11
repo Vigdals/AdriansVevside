@@ -8,14 +8,11 @@ namespace Adrians.Controllers;
 
 public sealed class HomeController : Controller
 {
-    private const string Stadnamn =
-        "Sogndal";
+    private const string Stadnamn = "Sogndal";
 
-    private const double SogndalLat =
-        61.22908;
+    private const double SogndalLat = 61.22908;
 
-    private const double SogndalLon =
-        7.09674;
+    private const double SogndalLon = 7.09674;
 
     private static readonly IReadOnlyList<DashboardCountdownViewModel>
         DashboardCountdowns =
@@ -56,10 +53,6 @@ public sealed class HomeController : Controller
             }
         ];
 
-    private static readonly IReadOnlyList<DashboardInfoCardViewModel>
-        DashboardInfoCards =
-        [];
-
     private static readonly IReadOnlyList<DashboardLinkViewModel>
         DashboardLinks =
         [
@@ -99,23 +92,17 @@ public sealed class HomeController : Controller
         SimasTommekalenderService tommekalenderService,
         UptimeKumaService uptimeKumaService)
     {
-        _logger =
-            logger;
+        _logger = logger;
 
-        _korttidsvarsel =
-            korttidsvarsel;
+        _korttidsvarsel = korttidsvarsel;
 
-        _nifsKampService =
-            nifsKampService;
+        _nifsKampService = nifsKampService;
 
-        _piStatusService =
-            piStatusService;
+        _piStatusService = piStatusService;
 
-        _tommekalenderService =
-            tommekalenderService;
+        _tommekalenderService = tommekalenderService;
 
-        _uptimeKumaService =
-            uptimeKumaService;
+        _uptimeKumaService = uptimeKumaService;
     }
 
     [HttpGet]
@@ -126,8 +113,7 @@ public sealed class HomeController : Controller
             await BuildPublicDashboardAsync(
                 cancellationToken);
 
-        return View(
-            model);
+        return View(model);
     }
 
     [HttpGet]
@@ -138,164 +124,66 @@ public sealed class HomeController : Controller
     public async Task<IActionResult> Pi(
         CancellationToken cancellationToken)
     {
-        var model =
-            await BuildPublicDashboardAsync(
-                cancellationToken);
+        var weatherTask = LoadWeatherAsync(cancellationToken);
+        var wasteTask = LoadWasteAsync(cancellationToken);
+        await Task.WhenAll(weatherTask, wasteTask);
 
-        return View(
-            model);
+        return View(new PiDashboardViewModel
+        {
+            Stadnamn = Stadnamn,
+            SistOppdatert = DateTimeOffset.Now,
+            Korttidsvarsel = await weatherTask,
+            Tommekalender = await wasteTask
+        });
     }
 
-    private async Task<PublicDashboardViewModel>
-        BuildPublicDashboardAsync(
-            CancellationToken cancellationToken)
+    private Task<KorttidsvarselViewModel?> LoadWeatherAsync(CancellationToken cancellationToken)
     {
-        var korttidsvarselTask =
-            TryLoadAsync(
-                operation:
-                    ct =>
-                        _korttidsvarsel
-                            .HentKorttidsvarselAsync(
-                                Stadnamn,
-                                SogndalLat,
-                                SogndalLon,
-                                ct),
+        return TryLoadAsync(
+            ct => _korttidsvarsel.HentKorttidsvarselAsync(Stadnamn, SogndalLat, SogndalLon, ct),
+            "Klarte ikkje hente korttidsvarsel.", cancellationToken);
+    }
 
-                errorMessage:
-                    "Klarte ikkje hente korttidsvarsel.",
+    private Task<TommekalenderViewModel?> LoadWasteAsync(CancellationToken cancellationToken)
+    {
+        return TryLoadAsync(
+            ct => _tommekalenderService.HentTommekalenderAsync(ct),
+            "Klarte ikkje hente tømmekalender.", cancellationToken,
+            new TommekalenderViewModel
+            {
+                Adresse = "Leitevegen 15",
+                Feilmelding = "Tømmekalender kunne ikkje hentast akkurat no."
+            });
+    }
 
-                cancellationToken:
-                    cancellationToken);
+    private async Task<PublicDashboardViewModel> BuildPublicDashboardAsync(CancellationToken cancellationToken)
+    {
+        var weatherTask = LoadWeatherAsync(cancellationToken);
+        var wasteTask = LoadWasteAsync(cancellationToken);
+        var sogndalTask = TryLoadAsync(_ => _nifsKampService.HentNesteSogndalKampAsync(),
+            "Klarte ikkje hente neste Sogndal-kamp.", cancellationToken);
+        var barcelonaTask = TryLoadAsync(_ => _nifsKampService.HentNesteBarcelonaKampAsync(),
+            "Klarte ikkje hente neste Barcelona-kamp.", cancellationToken);
+        var piTask = TryLoadAsync(ct => _piStatusService.GetStatusAsync(ct),
+            "Klarte ikkje hente public Pi-status.", cancellationToken,
+            new PublicPiStatus { Status = "unknown", Message = "Pi-status kunne ikkje hentast akkurat no." });
+        var uptimeTask = TryLoadAsync(ct => _uptimeKumaService.GetStatusAsync(ct),
+            "Klarte ikkje hente status frå Uptime Kuma.", cancellationToken);
 
-        var nesteSogndalKampTask =
-            TryLoadAsync(
-                operation:
-                    _ =>
-                        _nifsKampService
-                            .HentNesteSogndalKampAsync(),
-
-                errorMessage:
-                    "Klarte ikkje hente neste Sogndal-kamp.",
-
-                cancellationToken:
-                    cancellationToken);
-
-        var nesteBarcelonaKampTask =
-            TryLoadAsync(
-                operation:
-                    _ =>
-                        _nifsKampService
-                            .HentNesteBarcelonaKampAsync(),
-
-                errorMessage:
-                    "Klarte ikkje hente neste Barcelona-kamp.",
-
-                cancellationToken:
-                    cancellationToken);
-
-        var piStatusTask =
-            TryLoadAsync(
-                operation:
-                    ct =>
-                        _piStatusService
-                            .GetStatusAsync(
-                                ct),
-
-                errorMessage:
-                    "Klarte ikkje hente public Pi-status.",
-
-                cancellationToken:
-                    cancellationToken,
-
-                fallback:
-                    new PublicPiStatus
-                    {
-                        Status = "unknown",
-                        Message =
-                            "Pi-status kunne ikkje hentast akkurat no."
-                    });
-
-        var tommekalenderTask =
-            TryLoadAsync(
-                operation:
-                    ct =>
-                        _tommekalenderService
-                            .HentTommekalenderAsync(
-                                ct),
-
-                errorMessage:
-                    "Klarte ikkje hente tømmekalender.",
-
-                cancellationToken:
-                    cancellationToken,
-
-                fallback:
-                    new TommekalenderViewModel
-                    {
-                        Adresse =
-                            "Leitevegen 15",
-
-                        Feilmelding =
-                            "Tømmekalender kunne ikkje " +
-                            "hentast akkurat no."
-                    });
-
-        var uptimeKumaTask =
-            TryLoadAsync(
-                operation:
-                    ct =>
-                        _uptimeKumaService
-                            .GetStatusAsync(
-                                ct),
-
-                errorMessage:
-                    "Klarte ikkje hente status frå Uptime Kuma.",
-
-                cancellationToken:
-                    cancellationToken);
-
-        await Task.WhenAll(
-            korttidsvarselTask,
-            nesteSogndalKampTask,
-            nesteBarcelonaKampTask,
-            piStatusTask,
-            tommekalenderTask,
-            uptimeKumaTask);
+        await Task.WhenAll(weatherTask, wasteTask, sogndalTask, barcelonaTask, piTask, uptimeTask);
 
         return new PublicDashboardViewModel
         {
-            Stadnamn =
-                Stadnamn,
-
-            Korttidsvarsel =
-                await korttidsvarselTask,
-
-            NesteSogndalKamp =
-                await nesteSogndalKampTask,
-
-            NesteBarcelonaKamp =
-                await nesteBarcelonaKampTask,
-
-            PiStatus =
-                await piStatusTask,
-
-            Tommekalender =
-                await tommekalenderTask,
-
-            UptimeKumaStatus =
-                await uptimeKumaTask,
-
-            SistOppdatert =
-                DateTimeOffset.Now,
-
-            Countdowns =
-                DashboardCountdowns,
-
-            InfoCards =
-                DashboardInfoCards,
-
-            Links =
-                DashboardLinks
+            Stadnamn = Stadnamn,
+            Korttidsvarsel = await weatherTask,
+            Tommekalender = await wasteTask,
+            NesteSogndalKamp = await sogndalTask,
+            NesteBarcelonaKamp = await barcelonaTask,
+            PiStatus = await piTask,
+            UptimeKumaStatus = await uptimeTask,
+            SistOppdatert = DateTimeOffset.Now,
+            Countdowns = DashboardCountdowns,
+            Links = DashboardLinks
         };
     }
 

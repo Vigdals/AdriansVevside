@@ -24,7 +24,7 @@ namespace Adrians.Services
             if (_cache.TryGetValue(cacheKey, out KorttidsvarselViewModel? cached))
                 return cached;
 
-            var client = _httpClientFactory.CreateClient("met.no");
+            using var client = _httpClientFactory.CreateClient("met.no");
             var url = $"https://api.met.no/weatherapi/nowcast/2.0/complete?lat={lat.ToString(System.Globalization.CultureInfo.InvariantCulture)}&lon={lon.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
 
             using var request = new HttpRequestMessage(HttpMethod.Get, url);

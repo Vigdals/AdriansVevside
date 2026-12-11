@@ -1,4 +1,4 @@
-@model Adrians.ViewModels.PublicDashboardViewModel
+@model Adrians.ViewModels.PiDashboardViewModel
 @using Adrians.ViewModels
 
 @{
@@ -101,85 +101,5 @@
 </section>
 
 @section Scripts {
-    <script>
-        (() => {
-            "use strict";
-
-            const refreshIntervalMs = 5 * 60 * 1000;
-
-            const timeElement =
-                document.getElementById("PiClockTime");
-
-            const dateElement =
-                document.getElementById("PiClockDate");
-
-            const connectionElement =
-                document.getElementById("PiConnectionStatus");
-
-            function updateClock() {
-                const now = new Date();
-
-                if (timeElement) {
-                    timeElement.textContent =
-                        now.toLocaleTimeString("nb-NO", {
-                            hour: "2-digit",
-                            minute: "2-digit"
-                        });
-                }
-
-                if (dateElement) {
-                    const formattedDate =
-                        now.toLocaleDateString("nb-NO", {
-                            weekday: "long",
-                            day: "numeric",
-                            month: "long"
-                        });
-
-                    dateElement.textContent =
-                        formattedDate.charAt(0).toUpperCase() +
-                        formattedDate.slice(1);
-                }
-            }
-
-            function updateConnectionStatus() {
-                if (!connectionElement) {
-                    return;
-                }
-
-                const isOnline = navigator.onLine;
-
-                connectionElement.textContent =
-                    isOnline ? "Tilkopla" : "Ingen nettverk";
-
-                connectionElement.classList.toggle(
-                    "pi-status-offline",
-                    !isOnline
-                );
-            }
-
-            function refreshDashboard() {
-                window.location.reload();
-            }
-
-            updateClock();
-            updateConnectionStatus();
-
-            window.setInterval(updateClock, 1000);
-
-            window.setTimeout(
-                refreshDashboard,
-                refreshIntervalMs
-            );
-
-            window.addEventListener(
-                "online",
-                updateConnectionStatus
-            );
-
-            window.addEventListener(
-                "offline",
-                updateConnectionStatus
-            );
-        })();
-    </script>
+    <script src="~/js/pi-dashboard.js" asp-append-version="true" defer></script>
 }

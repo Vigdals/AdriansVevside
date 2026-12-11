@@ -1,26 +1,10 @@
 ﻿@{
-    var controller =
-        ViewContext.RouteData.Values["controller"]?.ToString();
-    var action =
-        ViewContext.RouteData.Values["action"]?.ToString();
-    var isHomeIndex =
-        string.Equals(
-            controller,
-            "Home",
-            StringComparison.OrdinalIgnoreCase)
-        &&
-        string.Equals(
-            action,
-            "Index",
-            StringComparison.OrdinalIgnoreCase);
-    var bodyClass =
-        isHomeIndex
-            ? "site-body dashboard-page"
-            : "site-body";
-    var mainClass =
-        isHomeIndex
-            ? "site-main site-main-dashboard"
-            : "site-main";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var isHomeIndex = string.Equals(controller, "Home", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(action, "Index", StringComparison.OrdinalIgnoreCase);
+    var bodyClass = isHomeIndex ? "site-body dashboard-page" : "site-body";
+    var mainClass = isHomeIndex ? "site-main site-main-dashboard" : "site-main";
 }
 <!DOCTYPE html>
 <html lang="nn" data-bs-theme="dark">
@@ -164,7 +148,6 @@
             </div>
         </footer>
     }
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/devtools-easter-egg.js" asp-append-version="true"></script>

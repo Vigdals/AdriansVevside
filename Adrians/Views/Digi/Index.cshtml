@@ -1,4 +1,4 @@
-@model Adrians.Controllers.DigiNewsViewModel
+@model Adrians.ViewModels.DigiNewsViewModel
 @{
     ViewData["Title"] = "Teknologi og sikkerheit";
     var failed = Model.Sources.Count(source => !source.Available);
@@ -74,9 +74,9 @@
             </article>
         }
     </div>
-    <p id="newsEmpty" class="dashboard-muted news-empty" @(Model.Articles.Count == 0 ? "" : "hidden")>Ingen saker passar med søket eller filtreringa. Prøv eit anna filter.</p>
+    <p id="newsEmpty" class="dashboard-muted news-empty" hidden="@(Model.Articles.Count != 0)">Ingen saker passar med søket eller filtreringa. Prøv eit anna filter.</p>
 
-        <div class="news-status" aria-label="Status for nyheitskjelder">
+    <div class="news-status" aria-label="Status for nyheitskjelder">
         @foreach (var source in Model.Sources)
         {
             <span class="dashboard-card-badge source-pill @(!source.Available ? "offline" : "")"

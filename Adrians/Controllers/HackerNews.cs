@@ -10,38 +10,38 @@ public class HackerNews(IHttpClientFactory httpClientFactory, IMemoryCache cache
 {
     private const string CacheKey = "hackernews_top";
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(CancellationToken ct)
     {
         if (!cache.TryGetValue(CacheKey, out List<HackerNewsModel>? items))
         {
-            items = await FetchTopStories();
+            items = await FetchTopStories(ct);
             cache.Set(CacheKey, items, TimeSpan.FromMinutes(15));
         }
 
         return View(items);
     }
 
-    private async Task<List<HackerNewsModel>> FetchTopStories()
+    private async Task<List<HackerNewsModel>> FetchTopStories(CancellationToken ct)
     {
-        var client = httpClientFactory.CreateClient("hackernews");
+        using var client = httpClientFactory.CreateClient("hackernews");
 
         var idsJson = await client.GetStringAsync(
-            "https://hacker-news.firebaseio.com/v0/topstories.json");
+            "v0/topstories.json", ct);
 
         var ids = JsonSerializer.Deserialize<int[]>(idsJson)!
             .Take(10);
 
         // Alle 10 kall parallelt
         var tasks = ids.Select(id =>
-            client.GetStringAsync($"https://hacker-news.firebaseio.com/v0/item/{id}.json"));
+            client.GetStringAsync($"v0/item/{id}.json", ct));
 
         var results = await Task.WhenAll(tasks);
 
         return results
-            .Select(json => ParseStory(json))
-            .Where(m => m is not null)
-            .OrderByDescending(m => m!.score)
-            .ToList()!;
+            .Select(ParseStory)
+            .OfType<HackerNewsModel>()
+            .OrderByDescending(m => m.score)
+            .ToList();
     }
 
     private static HackerNewsModel? ParseStory(string json)

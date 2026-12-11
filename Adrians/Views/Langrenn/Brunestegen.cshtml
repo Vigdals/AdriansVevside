@@ -1,29 +1,26 @@
+@model Adrians.ViewModels.SkiAreaViewModel
 @{
     ViewData["Title"] = "Brunestegen";
-}
-@using Adrians.ViewModels
-@{
-    var varsel = ViewData["Korttidsvarsel"] as KorttidsvarselViewModel;
 }
 
 <div class="container-fluid px-0">
     <div class="row g-4 align-items-start">
         
         <!-- Korttidsvarsel lokasjon -->
-        <partial name="_KorttidsvarselCard" model="varsel" />
+        <partial name="_KorttidsvarselCard" model="Model.Forecast" />
 
         <!-- Kamera -->
         <div class="col-12 col-lg-6">
             <div class="card border-0 shadow-sm bg-body-tertiary">
                 <div class="card-header bg-transparent border-0 pb-0">
-                    <h5 class="card-title mb-0">Gaupne – webkamera</h5>
+                    <h5 class="card-title mb-0">Gaupne â€“ webkamera</h5>
                     <small class="text-body-secondary">Oppdatert bilete</small>
                 </div>
 
                 <div class="card-body pt-3">
                     <img class="img-fluid rounded"
                          src="https://gaupne.bygdalag.no/wp-content/uploads/2024/11/kamera.png"
-                         alt="Webkamera – Gaupne"
+                         alt="Webkamera â€“ Gaupne"
                          loading="lazy"/>
                 </div>
             </div>
@@ -33,13 +30,13 @@
         <div class="col-12 col-lg-6">
             <div class="card border-0 shadow-sm bg-body-tertiary">
                 <div class="card-header bg-transparent border-0 pb-0">
-                    <h5 class="card-title mb-0">Skisporet – segment</h5>
+                    <h5 class="card-title mb-0">Skisporet â€“ segment</h5>
                     <small class="text-body-secondary">Interaktivt kart</small>
                 </div>
 
                 <div class="card-body pt-3">
-                    <div class="ratio ratio-1x1 rounded overflow-hidden">
-                        <iframe src="https://www.skisporet.no/map/segment/66206"
+                    <div class="ratio ratio-4x3 rounded overflow-hidden">
+                        <iframe title="LÃ¸ypekart for Brunestegen" src="https://www.skisporet.no/map/segment/66206"
                                 loading="lazy"
                                 referrerpolicy="no-referrer-when-downgrade"
                                 allowfullscreen>

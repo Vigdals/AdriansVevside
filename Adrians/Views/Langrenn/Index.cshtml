@@ -1,27 +1,13 @@
-﻿@using Adrians.ViewModels
+@model Adrians.ViewModels.SkiOverviewViewModel
 @{
     ViewData["Title"] = "Langrenn";
-    var snowStations = ViewData["SnowStations"] as IEnumerable<FrostSnowDepth?>;
 }
 
-<!-- Snøforhold -->
-@if (snowStations is not null)
-{
-    <partial name="_SnowOverview" model="snowStations" />
-}
-else
-{
-    <div class="alert alert-secondary my-3">
-        Klarte ikkje hente snømengd akkurat no.
-    </div>
-}
+<partial name="_SnowOverview" model="Model.SnowStations" />
 
-<!-- Vær -->
-@{
-    var varslar = ViewData["Korttidsvarslar"] as KorttidsvarselViewModel[];
-}
-
-@foreach (var varsel in varslar ?? [])
-{
-    <partial name="_KorttidsvarselCard" model="varsel" />
-}
+<div class="row g-3">
+    @foreach (var forecast in Model.Forecasts)
+    {
+        <partial name="_KorttidsvarselCard" model="forecast" />
+    }
+</div>

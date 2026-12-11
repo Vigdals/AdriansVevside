@@ -17,7 +17,6 @@
     --color-success: #4cdaa5;
     --color-warning: #f9c86a;
     --color-danger: #ff8295;
-
     --shadow-sm: 0 3px 12px rgba(0, 0, 0, 0.10);
     --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.16);
     --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.20);
@@ -33,18 +32,14 @@
     --transition-normal: 200ms ease;
 }
 
-
 /* ==========================================================
    Grunnstil
    ========================================================== */
 
 html {
     position: relative;
-
     min-height: 100%;
-
     font-size: 16px;
-
     background: var(--color-bg-deep);
 }
 
@@ -100,7 +95,6 @@ img {
     height: auto;
 }
 
-
 /* ==========================================================
    Typografi
    ========================================================== */
@@ -108,10 +102,7 @@ img {
 h1,
 .h1 {
     margin-bottom: var(--space-lg);
-
-    font-size:
-        clamp(2rem, 5vw, 3.5rem);
-
+    font-size: clamp(2rem, 5vw, 3.5rem);
     font-weight: 800;
     line-height: 1.05;
     letter-spacing: -0.045em;
@@ -120,10 +111,7 @@ h1,
 h2,
 .h2 {
     margin-bottom: var(--space-md);
-
-    font-size:
-        clamp(1.3rem, 3vw, 2rem);
-
+    font-size: clamp(1.3rem, 3vw, 2rem);
     font-weight: 750;
     line-height: 1.15;
     letter-spacing: -0.035em;
@@ -132,7 +120,6 @@ h2,
 h3,
 .h3 {
     margin-bottom: var(--space-md);
-
     font-size: 1.4rem;
     line-height: 1.25;
 }
@@ -140,7 +127,6 @@ h3,
 h4,
 .h4 {
     margin-bottom: var(--space-sm);
-
     font-size: 1.15rem;
     line-height: 1.35;
 }
@@ -150,7 +136,6 @@ h5,
 h6,
 .h6 {
     margin-bottom: var(--space-sm);
-
     font-size: 1rem;
     line-height: 1.45;
 }
@@ -158,7 +143,6 @@ h6,
 p {
     margin-bottom: var(--space-md);
 }
-
 
 /* ==========================================================
    Navbar
@@ -237,15 +221,12 @@ p {
 }
 
 .site-navbar .navbar-toggler {
-    border-color:
-        rgba(148, 163, 184, 0.22);
-
+    border-color: rgba(148, 163, 184, 0.22);
     border-radius: 0.7rem;
 }
 
 .site-navbar .navbar-toggler:focus {
-    box-shadow:
-        0 0 0 0.2rem rgba(184, 233, 134, 0.18);
+    box-shadow: 0 0 0 0.2rem rgba(184, 233, 134, 0.18);
 }
 
 .site-navbar .dropdown-menu {
@@ -268,10 +249,8 @@ p {
 .site-navbar .dropdown-menu .dropdown-item:hover,
 .site-navbar .dropdown-menu .dropdown-item:focus {
     color: var(--color-text);
-    background:
-        rgba(184, 233, 134, 0.09);
+    background: rgba(184, 233, 134, 0.09);
 }
-
 
 /* ==========================================================
    Hovudinnhald
@@ -284,7 +263,6 @@ p {
 .site-main-dashboard {
     padding: 0;
 }
-
 
 /* ==========================================================
    Knappar
@@ -315,21 +293,15 @@ p {
 
 .btn-outline-dark {
     color: var(--color-text);
-
     border-color: var(--color-border-strong);
-
-    background:
-        rgba(255, 255, 255, 0.02);
+    background: rgba(255, 255, 255, 0.02);
 }
 
 .btn-outline-dark:hover {
     color: var(--color-text);
-    border-color:
-        rgba(184, 233, 134, 0.45);
-    background:
-        rgba(184, 233, 134, 0.075);
+    border-color: rgba(184, 233, 134, 0.45);
+    background: rgba(184, 233, 134, 0.075);
 }
-
 
 /* ==========================================================
    Skjema
@@ -351,7 +323,6 @@ p {
     background: var(--color-bg-elevated);
     box-shadow: 0 0 0 0.2rem rgba(184, 233, 134, 0.18);
 }
-
 
 /* ==========================================================
    Generelle kort
@@ -388,14 +359,12 @@ p {
     }
 }
 
-
 /* ==========================================================
    Tabellar
    ========================================================== */
 
 .table-responsive {
     overflow-x: auto;
-
     border-radius: var(--radius-md);
 }
 
@@ -414,10 +383,8 @@ p {
     padding:
         var(--space-sm)
         var(--space-md);
-
     border-color: var(--color-border);
 }
-
 
 /* ==========================================================
    Eksisterande hjelpeklassar
@@ -427,7 +394,6 @@ p {
     display: flex;
     justify-content: center;
     align-items: center;
-
     height: 100%;
 }
 
@@ -443,17 +409,13 @@ p {
 }
 
 .fade-in {
-    animation:
-        fadeIn 420ms ease-out;
+    animation: fadeIn 420ms ease-out;
 }
 
 .loading {
     opacity: 0.65;
-
     pointer-events: none;
-
-    animation:
-        pulse 1.5s infinite;
+    animation: pulse 1.5s infinite;
 }
 
 .spinner-border {
@@ -461,8 +423,7 @@ p {
 }
 
 .progress-bar {
-    transition:
-        width 0.5s ease;
+    transition: width 0.5s ease;
 }
 
 .countdown-timer {
@@ -471,37 +432,26 @@ p {
         "SFMono-Regular",
         "Courier New",
         monospace;
-
     font-weight: 800;
-
-    transition:
-        color var(--transition-normal);
+    transition: color var(--transition-normal);
 }
 
 .sr-only {
     position: absolute;
-
     width: 1px;
     height: 1px;
-
     padding: 0;
     margin: -1px;
-
     overflow: hidden;
-
     clip-path: inset(50%);
-
     white-space: nowrap;
-
     border: 0;
 }
 
 .event-logo {
     width: auto;
     height: 120px;
-
     margin-bottom: 0;
-
     object-fit: contain;
 }
 
@@ -516,10 +466,8 @@ p {
 .weather-icon {
     width: 50px;
     height: 50px;
-
     object-fit: contain;
 }
-
 
 /* ==========================================================
    Footer på undersider
@@ -527,24 +475,15 @@ p {
 
 .footer {
     position: static;
-
     flex-shrink: 0;
-
     width: 100%;
-
     margin-top: 2rem;
-
     padding:
         1.25rem
         0;
-
     color: var(--color-text-muted) !important;
-
-    border-top:
-        1px solid var(--color-border) !important;
-
+    border-top: 1px solid var(--color-border) !important;
     background: transparent !important;
-
     line-height: 1.5;
 }
 
@@ -552,18 +491,14 @@ p {
     margin-left: 0.25rem;
 }
 
-
 /* ==========================================================
    Fokus
    ========================================================== */
 
 :focus-visible {
-    outline:
-        2px solid var(--color-primary);
-
+    outline: 2px solid var(--color-primary);
     outline-offset: 3px;
 }
-
 
 /* ==========================================================
    Animasjon
@@ -572,16 +507,12 @@ p {
 @keyframes fadeIn {
     from {
         opacity: 0;
-
-        transform:
-            translateY(10px);
+        transform: translateY(10px);
     }
 
     to {
         opacity: 1;
-
-        transform:
-            translateY(0);
+        transform: translateY(0);
     }
 }
 
@@ -595,7 +526,6 @@ p {
         opacity: 0.55;
     }
 }
-
 
 /* ==========================================================
    Mobil
@@ -624,13 +554,11 @@ p {
         margin:
             0.05rem
             0;
-
         padding:
             0.6rem
             0.7rem !important;
     }
 }
-
 
 /* ==========================================================
    Redusert rørsle
@@ -641,10 +569,8 @@ p {
     *::before,
     *::after {
         scroll-behavior: auto !important;
-
         animation-duration: 0.001ms !important;
         animation-iteration-count: 1 !important;
-
         transition-duration: 0.001ms !important;
     }
 
@@ -693,7 +619,6 @@ p {
 .site-navbar .dropdown-item {
     padding: 0.65rem 0.85rem;
 }
-
 
 /* Shared forms and secondary actions. */
 .site-main:not(.site-main-dashboard) p,
@@ -774,7 +699,6 @@ p {
         padding: 1.1rem;
     }
 }
-
 
 /* Bootstrap 5.3: keep contextual utilities inside the site's dark palette. */
 .site-body .card.bg-body-tertiary {
@@ -968,7 +892,6 @@ p {
     box-shadow: 0 0 0 0.2rem rgba(33, 99, 68, 0.15);
 }
 
-
 /* ==========================================================
    Dashboard shell
    ========================================================== */
@@ -982,7 +905,6 @@ p {
     width: min(1240px, 100%);
     margin: 0 auto;
 }
-
 
 /* ==========================================================
    Dashboard header
@@ -1005,7 +927,6 @@ p {
     backdrop-filter: none;
     border-bottom: 1px solid var(--color-border);
 }
-
 
     .dashboard-header h1 {
         margin: 0;
@@ -1063,7 +984,6 @@ p {
     color: var(--color-text-muted);
 }
 
-
 /* ==========================================================
    Labels
    ========================================================== */
@@ -1081,7 +1001,6 @@ p {
 .dashboard-card-kicker {
     line-height: 1.15;
 }
-
 
 /* ==========================================================
    Layout
@@ -1130,7 +1049,6 @@ p {
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-
 /* ==========================================================
    Kort
    ========================================================== */
@@ -1155,8 +1073,6 @@ p {
 .dashboard-alert {
     padding: 1.35rem;
 }
-
-
 
 @media (hover: hover) {
     .dashboard-card:hover,
@@ -1212,7 +1128,6 @@ p {
 .dashboard-alert {
     margin-bottom: 1rem;
 }
-
 
 /* ==========================================================
    Vêr
@@ -1334,7 +1249,6 @@ p {
         font-weight: 650;
     }
 
-
 /* ==========================================================
    Kampkort
    ========================================================== */
@@ -1450,7 +1364,6 @@ p {
     line-height: 1;
 }
 
-
 /* ==========================================================
    Tømmekalender
    ========================================================== */
@@ -1553,7 +1466,6 @@ p {
     white-space: nowrap;
 }
 
-
 /* Avfallstype */
 
 .dashboard-waste-rest
@@ -1585,7 +1497,6 @@ p {
 .dashboard-waste-icon {
     background: rgba(251, 191, 36, 0.15);
 }
-
 
 /* Prioritet */
 
@@ -1623,7 +1534,6 @@ p {
 .dashboard-waste-days {
     color: #fda4af;
 }
-
 
 /* ==========================================================
    VigdalPi
@@ -1693,7 +1603,6 @@ p {
     margin: 0;
     font-size: 0.76rem;
 }
-
 
 /* Tenester */
 
@@ -1780,7 +1689,6 @@ p {
     background: #64748b;
 }
 
-
 /* Systemdata */
 
 .dashboard-vigdalpi-metrics {
@@ -1819,7 +1727,6 @@ p {
         white-space: nowrap;
         font-variant-numeric: tabular-nums;
     }
-
 
 /* Deploy */
 
@@ -1883,7 +1790,6 @@ p {
     box-shadow: 0 0 12px rgba(251, 113, 133, 0.55);
 }
 
-
 /* ==========================================================
    Countdown
    ========================================================== */
@@ -1936,7 +1842,6 @@ p {
     letter-spacing: -0.045em;
     font-variant-numeric: tabular-nums;
 }
-
 
 /* ==========================================================
    Lenkekort
@@ -1996,7 +1901,6 @@ p {
         }
 }
 
-
 /* ==========================================================
    Debug-knappar
    ========================================================== */
@@ -2014,7 +1918,6 @@ p {
         border-color: rgba(184, 233, 134, 0.45);
         background: rgba(184, 233, 134, 0.065);
     }
-
 
 /* ==========================================================
    Footer
@@ -2036,7 +1939,6 @@ p {
     .dashboard-footer a {
         color: var(--color-text-muted);
     }
-
 
 /* ==========================================================
    Tablet
@@ -2063,7 +1965,6 @@ p {
         grid-template-columns: 1fr;
     }
 }
-
 
 /* ==========================================================
    Mobil / smal tablet
@@ -2103,13 +2004,11 @@ p {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-
     .dashboard-footer {
         align-items: flex-start;
         flex-direction: column;
     }
 }
-
 
 /* ==========================================================
    Mobil
@@ -2201,7 +2100,6 @@ p {
     }
 }
 
-
 /* ==========================================================
    Redusert rørsle
    ========================================================== */
@@ -2214,7 +2112,6 @@ p {
         transform: none;
     }
 }
-
 
 /* Avgrens lange namn til kortet, også ved forstørring. */
 .dashboard-weather-summary > div,
@@ -2231,22 +2128,6 @@ p {
 
 .dashboard-link-card {
     overflow-wrap: anywhere;
-}
-
-@media (min-width: 1100px) {
-    .dashboard-top-layout {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-areas: "weather waste" "matches matches";
-        align-items: start;
-    }
-
-    .dashboard-weather-compact {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .dashboard-waste-items {
-        grid-template-columns: minmax(0, 1fr);
-    }
 }
 
 @media (max-width: 560px) {
@@ -2277,7 +2158,6 @@ p {
         font-size: clamp(1.15rem, 6vw, 1.75rem);
     }
 }
-
 
 /* ----------------------------------------------------------
    Editorial dashboard. Data first, decoration second.
@@ -2714,8 +2594,6 @@ p {
     background: transparent;
 }
 
-
-
 /* ============================================
    WEATHER EASTER EGGS
    ============================================ */
@@ -2767,7 +2645,6 @@ p {
     width: 110px;
     height: 110px;
     border-radius: 50%;
-
     background: radial-gradient(
         circle at 40% 35%,
         #fff9db 0%,
@@ -2775,7 +2652,6 @@ p {
         #ffc54a 75%,
         #f6a52f 100%
     );
-
     box-shadow:
         0 0 35px rgba(255, 209, 83, 0.6),
         0 0 90px rgba(255, 191, 62, 0.35);
@@ -2785,19 +2661,15 @@ p {
     content: "";
     position: absolute;
     inset: -38px;
-
     background: repeating-conic-gradient(
         rgba(255, 205, 76, 0.5) 0deg 9deg,
         transparent 9deg 30deg
     );
-
     border-radius: 50%;
-
     -webkit-mask: radial-gradient(
         transparent 0 42%,
         black 45% 100%
     );
-
     mask: radial-gradient(
         transparent 0 42%,
         black 45% 100%
@@ -2809,7 +2681,6 @@ p {
     width: 380px;
     height: 380px;
     border-radius: 50%;
-
     background: radial-gradient(
         circle,
         rgba(255, 218, 108, 0.26),
@@ -2823,7 +2694,6 @@ p {
     width: 5px;
     height: 5px;
     border-radius: 50%;
-
     background: #ffe799;
     box-shadow: 0 0 12px #ffcb52;
 }
@@ -2837,16 +2707,13 @@ p {
     top: 0;
     display: block;
     width: 2px;
-
     border-radius: 999px;
-
     background: linear-gradient(
         to bottom,
         transparent,
         rgba(145, 203, 255, 0.5),
         rgba(145, 203, 255, 0.95)
     );
-
     box-shadow: 0 0 4px rgba(116, 189, 255, 0.25);
 }
 
@@ -2858,11 +2725,8 @@ p {
     position: absolute;
     top: 0;
     display: block;
-
     color: #e5f4ff;
-    text-shadow:
-        0 0 6px rgba(218, 239, 255, 0.65);
-
+    text-shadow: 0 0 6px rgba(218, 239, 255, 0.65);
     line-height: 1;
     font-family: system-ui, sans-serif;
 }
@@ -2875,12 +2739,9 @@ p {
     position: absolute;
     display: block;
     height: 65px;
-
     background: rgba(176, 192, 207, 0.7);
     border-radius: 999px;
-
     filter: blur(3px);
-
     box-shadow: 0 8px 30px rgba(77, 96, 112, 0.15);
 }
 
@@ -3176,7 +3037,6 @@ p {
     .christmas-fx { display: none; }
 }
 
-
 /* Ski grooming status */
 .dashboard-sporet-card {
     margin-bottom: 1rem;
@@ -3313,7 +3173,6 @@ p {
     }
 }
 
-
 /* Felles kortlister og filter – same komponentar som dashboardet. */
 .site-subpage-footer {
     padding-inline: clamp(1rem, 3vw, 2rem);
@@ -3366,841 +3225,27 @@ p {
 .digest-item { border-top: 1px solid var(--color-border); overflow-wrap: anywhere; }
 .digest-item:last-child { padding-bottom: 0 !important; }
 .barca-team-logo { width: 50px; height: 50px; object-fit: contain; }
-.heggis-tracks-map { height: 700px; }
 
-/* =========================================================
-   AdriansVevside – Raspberry Pi-informasjonsskjerm
-   Skjermtilpassa layout med den felles dashboard-paletten
-   ========================================================= */
-
-body.pi-page {
-    --pi-bg-bottom: var(--color-bg-deep);
-    --pi-card-bg: var(--color-bg-card);
-    --pi-card-bg-strong: var(--color-bg-elevated);
-    --pi-border: var(--color-border);
-    --pi-border-soft: var(--color-border);
-    --pi-text: var(--color-text);
-    --pi-text-muted: var(--color-text-muted);
-    --pi-text-faint: var(--color-text-muted);
-    --pi-accent: var(--color-primary);
-    --pi-radius-lg: var(--radius-lg);
-    --pi-radius-md: var(--radius-md);
-    --pi-gap: clamp(0.7rem, 1.5vh, 1.15rem);
-    --pi-padding-x: clamp(0.9rem, 2vw, 1.7rem);
-    --pi-padding-y: clamp(0.75rem, 1.7vh, 1.25rem);
-}
-
-/* =========================================================
-   Grunnlayout
-   ========================================================= */
-
-html:has(body.pi-page),
-body.pi-page {
-    width: 100%;
-    height: 100%;
-    margin: 0;
-}
-
-
-
-body.pi-page {
-    min-width: 320px;
-    min-height: 100%;
-    overflow: hidden;
-
-    color: var(--pi-text);
-
-    background: var(--color-bg-deep);
-
-    font-family:
-        Inter,
-        system-ui,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
-
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-}
-
-.pi-main {
-    width: 100%;
-    height: 100%;
-    min-height: 100dvh;
-}
-
-.pi-dashboard {
-    box-sizing: border-box;
-
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-
-    padding:
-        var(--pi-padding-y)
-        var(--pi-padding-x);
-
-    display: grid;
-
-    grid-template-rows:
-        auto
-        minmax(0, 1fr)
-        auto;
-
-    gap: var(--pi-gap);
-
-    overflow: hidden;
-}
-
-/* =========================================================
-   Topp
-   ========================================================= */
-
-.pi-header {
+/* Felles responsiv layout for alle vanlege sider. */
+.dashboard-card, .dashboard-grid > *, .card, .dashboard-header > * {
     min-width: 0;
-
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-
-    gap: 1.5rem;
+    overflow-wrap: anywhere;
 }
-
-.pi-clock {
-    min-width: 0;
+.dashboard-header {
+    flex-wrap: wrap;
 }
-
-.pi-clock-time {
-    font-size: clamp(3.15rem, 8.4vh, 5.25rem);
-    font-weight: 950;
-    line-height: 0.86;
-
-    letter-spacing: -0.075em;
-
-    color: var(--pi-text);
-
-    font-variant-numeric: tabular-nums;
-}
-
-.pi-clock-date {
-    margin-top: clamp(0.3rem, 0.8vh, 0.55rem);
-
-    color: var(--pi-text-muted);
-
-    font-size: clamp(0.95rem, 2.1vh, 1.2rem);
-    font-weight: 650;
-    line-height: 1.1;
-}
-
-.pi-header-meta {
-    min-width: 0;
-
-    display: grid;
-    justify-items: end;
-
-    gap: 0.18rem;
-
-    padding-bottom: 0.12rem;
-
-    text-align: right;
-}
-
-.pi-header-meta strong {
+.news-controls > * {
     max-width: 100%;
-
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-
-    color: var(--pi-text);
-
-    font-size: clamp(1rem, 2.3vh, 1.3rem);
-    font-weight: 850;
 }
-
-.pi-header-meta span {
-    color: var(--pi-text-muted);
-
-    font-size: clamp(0.78rem, 1.75vh, 1rem);
-    line-height: 1.15;
+.barca-team-logo {
+    flex-shrink: 0;
 }
-
-/* =========================================================
-   Hovudinnhald
-   ========================================================= */
-
-.pi-content {
-    min-width: 0;
-    min-height: 0;
-
-    display: grid;
-
-    /*
-       Vêrkortet får mest plass.
-       Tømmekalenderen blir meir kompakt.
-    */
-    grid-template-rows:
-        minmax(0, 1.15fr)
-        minmax(0, 0.85fr);
-
-    gap: var(--pi-gap);
-}
-
-.pi-card,
-.pi-waste-section > .dashboard-waste-card {
-    position: relative;
-    isolation: isolate;
-
-    box-sizing: border-box;
-
-    min-width: 0;
-    min-height: 0;
-
-    border: 1px solid var(--pi-border);
-    border-radius: var(--pi-radius-lg);
-
-    background: var(--color-bg-card);
-
-    box-shadow: var(--shadow-sm);
-
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-
-    overflow: hidden;
-}
-
-.pi-card {
-    padding: clamp(0.85rem, 1.8vh, 1.15rem);
-}
-
-.pi-card::after,
-.pi-waste-section > .dashboard-waste-card::after {
-    content: "";
-
-    position: absolute;
-    inset: 0;
-
-    z-index: -1;
-
-    pointer-events: none;
-
-    background: none;
-}
-
-.pi-card-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 1rem;
-
-    margin-bottom: clamp(0.45rem, 1vh, 0.7rem);
-}
-
-.pi-card-kicker,
-.pi-card-source,
-.pi-dashboard .dashboard-card-kicker,
-.pi-dashboard .dashboard-card-badge {
-    margin: 0;
-
-    color: var(--pi-accent);
-
-    font-size: clamp(0.67rem, 1.45vh, 0.82rem);
-    font-weight: 850;
-    line-height: 1;
-
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-}
-
-.pi-card-source,
-.pi-dashboard .dashboard-card-badge {
-    color: var(--pi-text-muted);
-    letter-spacing: 0.04em;
-    text-transform: none;
-}
-
-.pi-empty-state {
-    min-height: 4rem;
-
-    display: grid;
-    place-items: center;
-
-    padding: 1rem;
-
-    border: 1px solid var(--pi-border-soft);
-    border-radius: var(--pi-radius-md);
-
-    color: var(--pi-text-muted);
-    text-align: center;
-}
-
-/* =========================================================
-   Vêr – overstyrer eksisterande dashboard-partial
-   ========================================================= */
-
-.pi-weather-card {
-    display: grid;
-
-    grid-template-rows:
-        auto
-        minmax(0, 1fr);
-}
-
-.pi-dashboard .dashboard-weather-compact {
-    min-width: 0;
-    min-height: 0;
-
-    height: auto;
-
-    display: grid;
-
-    grid-template-columns:
-        minmax(15rem, 0.9fr)
-        minmax(0, 1.65fr);
-
-    align-items: stretch;
-
-    gap: clamp(0.65rem, 1.4vw, 1rem);
-}
-
-.pi-dashboard .dashboard-weather-summary {
-    min-width: 0;
-
-    display: flex;
-    align-items: center;
-
-    gap: clamp(0.7rem, 1.3vw, 1rem);
-
-    padding: clamp(0.65rem, 1.5vh, 0.95rem);
-
-    border: 1px solid var(--pi-border-soft);
-    border-radius: var(--pi-radius-md);
-
-    background: var(--color-bg-elevated);
-}
-
-.pi-dashboard .dashboard-weather-summary > div {
-    min-width: 0;
-}
-
-.pi-dashboard .dashboard-weather-summary strong,
-.pi-dashboard .dashboard-weather-summary span {
-    display: block;
-}
-
-.pi-dashboard .dashboard-weather-summary strong {
-    overflow: hidden;
-
-    color: var(--pi-text);
-
-    font-size: clamp(1rem, 2.1vh, 1.25rem);
-    font-weight: 850;
-
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.pi-dashboard .dashboard-weather-summary span {
-    margin-top: 0.18rem;
-
-    color: var(--pi-text-muted);
-
-    font-size: clamp(0.74rem, 1.55vh, 0.9rem);
-}
-
-.pi-dashboard .dashboard-weather-icon {
-    flex: 0 0 auto;
-
-    width: clamp(3.6rem, 8vh, 5.25rem);
-    height: clamp(3.6rem, 8vh, 5.25rem);
-
-    object-fit: contain;
-}
-
-.pi-dashboard .dashboard-weather-metrics,
-.pi-dashboard .dashboard-weather-metrics-three {
-    min-width: 0;
-
-    display: grid;
-    grid-template-columns:
-        repeat(2, minmax(0, 1fr)) !important;
-
-    gap: clamp(0.5rem, 1vw, 0.75rem);
-}
-
-/*
-   Vind er framleis med i den delte partialen, men blir berre
-   skjult på Pi-dashboardet.
-*/
-.pi-dashboard .dashboard-weather-metric.dashboard-weather-wind {
-    display: none;
-}
-
-.pi-dashboard .dashboard-weather-metric {
-    min-width: 0;
-
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-
-    padding: clamp(0.55rem, 1.35vh, 0.85rem);
-
-    border: 1px solid var(--pi-border-soft);
-    border-radius: var(--pi-radius-md);
-
-    background: var(--color-bg-elevated);
-}
-
-/*
-   Skjul vind berre på Pi-dashboardet.
-
-   Første selector bruker den eigne vind-klassen.
-   Andre selector er reserve og skjuler element nummer to
-   i den eksisterande partialen: temperatur, vind, nedbør.
-*/
-.pi-dashboard .dashboard-weather-metrics > .dashboard-weather-wind,
-.pi-dashboard .dashboard-weather-metrics > .dashboard-weather-metric:nth-child(2) {
-    display: none !important;
-}
-
-.pi-dashboard .dashboard-weather-metric > span {
-    min-width: 0;
-
-    display: flex;
-    align-items: center;
-
-    gap: 0.3rem;
-
-    margin-bottom: clamp(0.3rem, 0.75vh, 0.5rem);
-
-    overflow: hidden;
-
-    color: var(--pi-text-muted);
-
-    font-size: clamp(0.65rem, 1.45vh, 0.82rem);
-    font-weight: 750;
-    line-height: 1.1;
-
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.pi-dashboard .dashboard-weather-metric-icon {
-    display: inline-flex;
-
-    flex: 0 0 auto;
-
-    margin: 0;
-
-    font-size: 0.95rem;
-    line-height: 1;
-}
-
-.pi-dashboard .dashboard-weather-metric strong {
-    display: block;
-
-    min-width: 0;
-
-    overflow: hidden;
-
-    color: var(--pi-text);
-
-    font-size: clamp(1.15rem, 3.15vh, 1.85rem);
-    font-weight: 900;
-    line-height: 1;
-
-    letter-spacing: -0.045em;
-
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.pi-dashboard .dashboard-weather-temperature strong {
-    font-size: clamp(2.25rem, 6.5vh, 4rem);
-    letter-spacing: -0.075em;
-}
-
-/* =========================================================
-   Tømmekalender – overstyrer eksisterande partial
-   ========================================================= */
-
-.pi-waste-section {
-    min-width: 0;
-    min-height: 0;
-
-    display: grid;
-}
-
-.pi-waste-section > .dashboard-waste-card {
-    min-width: 0;
-    min-height: 0;
-
-    display: grid;
-
-    grid-template-rows:
-        auto
-        minmax(0, 1fr);
-
-    padding: clamp(0.8rem, 1.7vh, 1.1rem);
-}
-
-.pi-dashboard .dashboard-waste-header {
-    min-width: 0;
-
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-
-    gap: 1rem;
-
-    margin-bottom: clamp(0.45rem, 1vh, 0.7rem);
-}
-
-.pi-dashboard .dashboard-waste-header > div:first-child {
-    min-width: 0;
-}
-
-.pi-dashboard .dashboard-waste-header h2 {
-    max-width: 100%;
-
-    margin: 0;
-
-    overflow: hidden;
-
-    color: var(--pi-text);
-
-    font-size: clamp(1rem, 2.1vh, 1.25rem);
-    font-weight: 850;
-    line-height: 1.1;
-
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.pi-dashboard .dashboard-waste-meta {
-    flex: 0 0 auto;
-
-    display: flex;
-    align-items: center;
-
-    gap: 0.5rem;
-
-    color: var(--pi-text-muted);
-
-    font-size: clamp(0.7rem, 1.45vh, 0.85rem);
-}
-
-.pi-dashboard .dashboard-muted {
-    color: var(--pi-text-muted);
-}
-
-.pi-dashboard .dashboard-waste-items {
-    min-width: 0;
-    min-height: 0;
-
-    display: grid;
-
-    grid-template-columns:
-        repeat(3, minmax(0, 1fr)) !important;
-
-    align-content: stretch;
-
-    gap: clamp(0.45rem, 1vh, 0.7rem);
-
-    overflow: hidden;
-}
-
-.pi-dashboard .dashboard-waste-item {
-    position: relative;
-
-    min-width: 0;
-
-    display: grid;
-
-    grid-template-columns:
-        auto
-        minmax(0, 1fr)
-        auto;
-
-    grid-template-areas:
-        "icon name date"
-        "icon days next";
-
-    align-items: center;
-
-    column-gap: clamp(0.55rem, 1.1vw, 0.8rem);
-    row-gap: 0.1rem;
-
-    padding:
-        clamp(0.48rem, 1.05vh, 0.72rem)
-        clamp(0.65rem, 1.25vw, 0.9rem);
-
-    border: 1px solid var(--pi-border-soft);
-    border-radius: var(--pi-radius-md);
-
-    background: var(--color-bg-elevated);
-
-    overflow: hidden;
-}
-
-.pi-dashboard .dashboard-waste-icon {
-    grid-area: icon;
-
-    display: grid;
-    place-items: center;
-
-    width: clamp(2rem, 4.5vh, 2.7rem);
-    height: clamp(2rem, 4.5vh, 2.7rem);
-
-    border-radius: 0.75rem;
-
-    background: var(--color-bg-elevated);
-
-    font-size: clamp(1.1rem, 2.7vh, 1.55rem);
-    line-height: 1;
-
-    font-family:
-    "Noto Color Emoji",
-    "Apple Color Emoji",
-    "Segoe UI Emoji",
-    sans-serif;
-
-    font-style: normal;
-}
-
-.pi-dashboard .dashboard-waste-name {
-    grid-area: name;
-
-    min-width: 0;
-
-    overflow: hidden;
-
-    color: var(--pi-text);
-
-    font-size: clamp(0.78rem, 1.75vh, 1rem);
-    font-weight: 800;
-    line-height: 1.1;
-
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.pi-dashboard .dashboard-waste-date {
-    grid-area: date;
-
-    color: var(--pi-text);
-
-    font-size: clamp(0.95rem, 2.1vh, 1.25rem);
-    font-weight: 900;
-    line-height: 1;
-
-    font-variant-numeric: tabular-nums;
-}
-
-.pi-dashboard .dashboard-waste-days {
-    grid-area: days;
-
-    min-width: 0;
-
-    overflow: hidden;
-
-    color: var(--pi-accent);
-
-    font-size: clamp(0.67rem, 1.45vh, 0.82rem);
-    font-weight: 750;
-    line-height: 1.1;
-
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.pi-dashboard .dashboard-waste-next {
-    grid-area: next;
-
-    color: var(--pi-text-faint);
-
-    font-size: clamp(0.65rem, 1.4vh, 0.8rem);
-    font-weight: 700;
-    line-height: 1;
-
-    font-variant-numeric: tabular-nums;
-}
-
-.pi-dashboard .dashboard-waste-next::before {
-    content: "Deretter ";
-}
-
-/*
-   Fargane følgjer same prinsipp som i dashboard.css:
-   gul innan ei veke, oransje innan tre dagar og raud
-   i dag eller i morgon.
-*/
-
-.pi-dashboard .dashboard-waste-urgency-later {
-    border-color: var(--pi-border-soft);
-}
-
-.pi-dashboard .dashboard-waste-urgency-week {
-    border-color: rgba(250, 204, 21, 0.42);
-    background:
-        linear-gradient(
-            135deg,
-            rgba(224, 181, 89, 0.15),
-            rgba(255, 246, 232, 0.03)
-        ),
-        rgba(255, 246, 232, 0.055);
-}
-
-.pi-dashboard .dashboard-waste-urgency-soon {
-    border-color: rgba(251, 146, 60, 0.62);
-    background:
-        linear-gradient(
-            135deg,
-            rgba(214, 130, 73, 0.24),
-            rgba(255, 255, 255, 0.03)
-        ),
-        rgba(255, 246, 232, 0.055);
-
-    box-shadow:
-        inset 0 0 0 1px rgba(251, 146, 60, 0.12);
-}
-
-.pi-dashboard .dashboard-waste-urgency-now {
-    border-color: rgba(251, 113, 133, 0.76);
-    background:
-        linear-gradient(
-            135deg,
-            rgba(190, 92, 87, 0.32),
-            rgba(250, 204, 21, 0.1)
-        ),
-        rgba(255, 246, 232, 0.062);
-
-    box-shadow:
-        inset 0 0 0 1px rgba(251, 113, 133, 0.16),
-        0 0 22px rgba(251, 113, 133, 0.13);
-}
-
-.pi-dashboard .dashboard-waste-urgency-week .dashboard-waste-date,
-.pi-dashboard .dashboard-waste-urgency-week .dashboard-waste-days {
-    color: rgba(253, 224, 71, 0.98);
-}
-
-.pi-dashboard .dashboard-waste-urgency-soon .dashboard-waste-date,
-.pi-dashboard .dashboard-waste-urgency-soon .dashboard-waste-days {
-    color: rgba(253, 186, 116, 0.99);
-}
-
-.pi-dashboard .dashboard-waste-urgency-now .dashboard-waste-date {
-    color: #fb7185;
-}
-
-.pi-dashboard .dashboard-waste-urgency-now .dashboard-waste-days {
-    color: rgba(255, 228, 230, 0.99);
-}
-
-/* =========================================================
-   Statuslinje
-   ========================================================= */
-
-.pi-status-line {
-    min-width: 0;
-
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-
-    gap: 0.45rem;
-
-    overflow: hidden;
-
-    color: var(--pi-text-faint);
-
-    font-size: clamp(0.62rem, 1.3vh, 0.78rem);
-    line-height: 1;
-
-    white-space: nowrap;
-}
-
-.pi-status-offline {
-    color: #ffb36b;
-    font-weight: 800;
-}
-
-/* =========================================================
-   Lågare eller smalare skjermar
-   ========================================================= */
-
-@media (max-height: 650px) {
-    body.pi-page {
-        --pi-gap: 0.55rem;
-        --pi-padding-y: 0.6rem;
+@media (max-width: 480px) {
+    .news-controls > .form-control,
+    .news-controls > .form-select {
+        flex-basis: 100%;
     }
-
-    .pi-dashboard {
-        grid-template-rows:
-            auto
-            minmax(0, 1fr);
-    }
-
-    .pi-content {
-        grid-template-rows:
-            minmax(0, 1.2fr)
-            minmax(0, 0.8fr);
-    }
-
-    .pi-status-line {
-        display: none;
-    }
-
-    .pi-dashboard .dashboard-weather-summary,
-    .pi-dashboard .dashboard-weather-metric,
-    .pi-waste-section > .dashboard-waste-card {
-        padding-top: 0.55rem;
-        padding-bottom: 0.55rem;
-    }
-}
-
-@media (max-width: 760px) {
-    body.pi-page {
-        overflow: auto;
-    }
-
-    .pi-main,
-    .pi-dashboard {
-        height: auto;
-        min-height: 100dvh;
-    }
-
-    .pi-dashboard {
-        overflow: visible;
-    }
-
-    .pi-content {
-        grid-template-rows: auto auto;
-    }
-
-    .pi-dashboard .dashboard-weather-compact {
-        grid-template-columns: 1fr;
-    }
-
-    .pi-dashboard .dashboard-waste-items {
-        grid-template-columns: 1fr !important;
-    }
-}
-
-/* =========================================================
-   Redusert rørsle
-   ========================================================= */
-
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+    .news-controls > .btn {
+        flex: 1 1 auto;
     }
 }
