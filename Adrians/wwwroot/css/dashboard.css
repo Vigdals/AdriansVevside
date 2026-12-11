@@ -3253,3 +3253,30 @@ p {
         flex: 1 1 auto;
     }
 }
+
+/* Langrenn: same kort som dashboardet, utan tomme grid-rader. */
+.ski-area-layout .dashboard-sporet-card {
+    margin-bottom: 0;
+}
+.ski-camera {
+    display: block;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    background: var(--color-bg-deep);
+}
+.ski-weather-icon {
+    width: 3rem;
+    height: 3rem;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+.ski-map-toggle {
+    color: var(--color-primary);
+    font-size: .9rem;
+    cursor: pointer;
+    padding-block: .35rem;
+}
+.ski-map-toggle:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}

@@ -1,0 +1,60 @@
+@model Adrians.ViewModels.SkiAreaPageViewModel
+
+<header class="dashboard-header">
+    <div>
+        <p class="dashboard-card-kicker">Langrenn</p>
+        <h1 class="mb-1">@Model.Name</h1>
+        <p class="dashboard-muted mb-0">Vêr, løypeforhold og webkamera</p>
+    </div>
+    <a asp-controller="Langrenn" asp-action="Index" class="btn btn-outline-secondary">Til snøoversikta</a>
+</header>
+
+<div class="row g-3 align-items-start ski-area-layout">
+    <div class="col-12 col-lg-6 d-grid gap-3">
+        <partial name="_KorttidsvarselCard" model="Model.Conditions.Forecast" />
+
+        @if (Model.HasGroomingStatus)
+        {
+            @await Component.InvokeAsync("SporetStatus", new { area = Model.Name })
+        }
+
+        @if (Model.Conditions.Snow is not null)
+        {
+            <partial name="_SnowDepthCard" model="Model.Conditions.Snow" />
+        }
+    </div>
+
+    <div class="col-12 col-lg-6 d-grid gap-3">
+        <article class="dashboard-card">
+            <header class="dashboard-card-header flex-wrap">
+                <div>
+                    <p class="dashboard-card-kicker">Webkamera</p>
+                    <h2>@Model.Name</h2>
+                </div>
+                <span class="dashboard-card-badge">@Model.CameraLabel</span>
+            </header>
+            <img id="skiCamera" class="ski-camera rounded w-100"
+                 src="@Model.CameraUrl" alt="Webkamera for @Model.Name" loading="lazy" />
+        </article>
+
+        <article class="dashboard-card">
+            <header class="dashboard-card-header flex-wrap mb-2">
+                <div>
+                    <p class="dashboard-card-kicker">Løypekart</p>
+                    <h2>@Model.MapProvider</h2>
+                </div>
+                <a href="@Model.MapUrl" class="btn btn-outline-secondary btn-sm"
+                   target="_blank" rel="noopener noreferrer">Opne kart ↗</a>
+            </header>
+            <p class="dashboard-muted small mb-2">Interaktivt kart og løypeoversikt. Kartleverandøren kan krevje innlogging.</p>
+            <details>
+                <summary class="ski-map-toggle">Vis kart på sida</summary>
+                <div class="ratio ratio-4x3 rounded overflow-hidden mt-3">
+                    <iframe title="Løypekart for @Model.Name" class="border-0"
+                            src="@Model.MapUrl" loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                </div>
+            </details>
+        </article>
+    </div>
+</div>

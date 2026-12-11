@@ -3,15 +3,31 @@
     ViewData["Title"] = "Langrenn";
 }
 
+<header class="dashboard-header">
+    <div>
+        <p class="dashboard-card-kicker">Langrenn</p>
+        <h1 class="mb-1">Føreforhold</h1>
+        <p class="dashboard-muted mb-0">Preparering, snømengd og vêr for lokale skiløyper.</p>
+    </div>
+    <nav class="d-flex flex-wrap gap-2" aria-label="Skiløyper">
+        <a asp-action="Hodlekve" class="btn btn-outline-secondary">Hodlekve</a>
+        <a asp-action="Brunestegen" class="btn btn-outline-secondary">Brunestegen</a>
+        <a asp-action="Heggis" class="btn btn-outline-secondary">Heggis</a>
+    </nav>
+</header>
+
+@await Component.InvokeAsync("SporetStatus")
+
 <partial name="_SnowOverview" model="Model.SnowStations" />
 
-<div class="row g-3">
-    @foreach (var forecast in Model.Forecasts)
-    {
-        <partial name="_KorttidsvarselCard" model="forecast" />
-    }
-</div>
-
-<div class="mt-3">
-    @await Component.InvokeAsync("SporetStatus")
-</div>
+<section aria-label="Vêr">
+    <h2 class="h5 mb-3">Vêr akkurat no</h2>
+    <div class="row g-3">
+        @foreach (var forecast in Model.Forecasts)
+        {
+            <div class="col-12 col-md-6 col-xl-4">
+                <partial name="_KorttidsvarselCard" model="forecast" />
+            </div>
+        }
+    </div>
+</section>
