@@ -13,22 +13,32 @@ public sealed class SporetStatusViewComponent : ViewComponent
         _configuration = configuration;
     }
 
-    public IViewComponentResult Invoke()
+    public IViewComponentResult Invoke(string? area = null)
     {
-        var hodlekve = new Dictionary<int, SporetRouteStatus>
+        var areas = new List<SporetStatusViewModel>();
+
+        if (area is null or "Hodlekve")
         {
-            [10058] = new("Lysløypa Sogndal", null),
-            [10059] = new("Sogndal øvre løype", null)
-        };
-        var brunestegen = new Dictionary<int, SporetRouteStatus>
+            var routes = new Dictionary<int, SporetRouteStatus>
+            {
+                [10058] = new("Lysløypa Sogndal", null),
+                [10059] = new("Sogndal øvre løype", null)
+            };
+            areas.Add(ReadArea("Hodlekve",
+                _configuration["Sporet:StatusPath"] ?? "/app/sporet/status.json", routes));
+        }
+
+        if (area is null or "Brunestegen")
         {
-            [10756] = new("Brunestegen", null)
-        };
-        return View(new[]
-        {
-            ReadArea("Hodlekve", _configuration["Sporet:StatusPath"] ?? "/app/sporet/status.json", hodlekve),
-            ReadArea("Brunestegen", _configuration["Sporet:BrunestegenStatusPath"] ?? "/app/sporet/brunestegen.json", brunestegen)
-        });
+            var routes = new Dictionary<int, SporetRouteStatus>
+            {
+                [10756] = new("Brunestegen", null)
+            };
+            areas.Add(ReadArea("Brunestegen",
+                _configuration["Sporet:BrunestegenStatusPath"] ?? "/app/sporet/brunestegen.json", routes));
+        }
+
+        return View(areas);
     }
 
     private static SporetStatusViewModel ReadArea(string name, string path, Dictionary<int, SporetRouteStatus> routes)

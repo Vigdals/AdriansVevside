@@ -3048,6 +3048,10 @@ p {
     gap: 0.85rem;
 }
 
+.dashboard-sporet-single {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .dashboard-ski-area {
     display: flex;
     flex-direction: column;
