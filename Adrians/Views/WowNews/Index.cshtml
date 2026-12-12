@@ -4,7 +4,8 @@
     var unavailable = Model.Sources.Count(source => !source.Available);
 }
 
-<section aria-labelledby="newsTitle">
+<section aria-labelledby="newsTitle" id="wowNewsPage"
+         data-refresh-seconds="@Adrians.Services.WowNewsService.RefreshIntervalSeconds">
     <div class="dashboard-header flex-wrap">
         <div>
             <div class="dashboard-card-kicker">Adrians / Nyheitsoversikt</div>
@@ -178,7 +179,7 @@
             </span>
         }
     </div>
-    <p class="dashboard-muted small">Oppdateringsintervall: 5 minutt ved bruk. Ved feil blir kjelda prøvd på nytt etter eitt minutt.</p>
+    <p class="dashboard-muted small">Sida oppdaterer seg kvart minutt medan ho er open og synleg. Nyheiter kjem inn når kjelda publiserer dei i RSS.</p>
 
     @if (Model.Resources.Count > 0)
     {
@@ -203,3 +204,7 @@
         </section>
     }
 </section>
+
+@section Scripts {
+    <script src="~/js/wow-news.js" asp-append-version="true" defer></script>
+}
