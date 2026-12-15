@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Adrians.ViewModels;
+using Adrians.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Adrians.ViewComponents;
@@ -8,9 +9,12 @@ public sealed class SporetStatusViewComponent : ViewComponent
 {
     private readonly IConfiguration _configuration;
 
-    public SporetStatusViewComponent(IConfiguration configuration)
+    private readonly HeggmyraneService _heggmyrane;
+
+    public SporetStatusViewComponent(IConfiguration configuration, HeggmyraneService heggmyrane)
     {
         _configuration = configuration;
+        _heggmyrane = heggmyrane;
     }
 
     public IViewComponentResult Invoke(string? area = null)
@@ -37,6 +41,9 @@ public sealed class SporetStatusViewComponent : ViewComponent
             areas.Add(ReadArea("Brunestegen",
                 _configuration["Sporet:BrunestegenStatusPath"] ?? "/app/sporet/brunestegen.json", routes));
         }
+
+        if (area is null or "Heggmyrane")
+            areas.Add(_heggmyrane.Current);
 
         return View(areas);
     }
