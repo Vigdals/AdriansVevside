@@ -1,6 +1,6 @@
 namespace Adrians.Models;
 
-public sealed record DigiArticle(
+public sealed record SecurityArticle(
     string Title,
     string Description,
     string Url,
@@ -9,7 +9,7 @@ public sealed record DigiArticle(
     string Category,
     DateTimeOffset? PublishedAt);
 
-public sealed record DigiSourceStatus(
+public sealed record SecuritySourceStatus(
     string Key,
     string Name,
     string Category,
