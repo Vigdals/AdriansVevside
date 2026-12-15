@@ -76,11 +76,15 @@
                                 HackerNews
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link @(string.Equals(controller, "SecurityNews", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
-                               asp-area="" asp-controller="SecurityNews" asp-action="Index">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle @(string.Equals(controller, "SecurityNews", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                               href="#" id="securityDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 IT-sec
                             </a>
+                            <ul class="dropdown-menu" aria-labelledby="securityDropdown">
+                                <li><a class="dropdown-item" asp-controller="SecurityNews" asp-action="Index">Nyheitsoversikt</a></li>
+                                <li><a class="dropdown-item" asp-controller="SecurityNews" asp-action="Dataangrep">Norske dataangrep</a></li>
+                            </ul>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link @(string.Equals(controller, "WowNews", StringComparison.OrdinalIgnoreCase) ? "active" : "")"

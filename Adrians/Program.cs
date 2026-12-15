@@ -159,6 +159,14 @@ builder.Services.AddHttpClient("wow-news", client =>
 .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
 builder.Services.AddSingleton<WowNewsService>();
 builder.Services.AddScoped<SecurityNewsService>();
+builder.Services.AddHttpClient("fm-incidents", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(12);
+    client.MaxResponseContentBufferSize = 4_000_000;
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("AdriansVevside/1.0 (vigdalpi.duckdns.org)");
+    client.DefaultRequestHeaders.CacheControl = new CacheControlHeaderValue { NoCache = true };
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
+builder.Services.AddSingleton<NorwegianIncidentService>();
 
 // =======================
 // App-services

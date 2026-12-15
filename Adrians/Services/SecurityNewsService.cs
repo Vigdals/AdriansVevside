@@ -9,7 +9,6 @@ using Adrians.ViewModels;
 
 namespace Adrians.Services;
 
-// Every page request fetches each RSS feed afresh; no SecurityNews-specific caching.
 public sealed class SecurityNewsService(
     IHttpClientFactory httpClientFactory,
     ILogger<SecurityNewsService> logger)
