@@ -1,51 +1,117 @@
-@model Adrians.ViewModels.NrkTimelineViewModel
+@model Adrians.ViewModels.IncidentLogViewModel
 @using Adrians.Services
+@using Adrians.ViewModels
 @{
-    ViewData["Title"] = "Dataangrep og hacking · NRK";
-    var oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
+    ViewData["Title"] = "Norske dataangrep";
+    var culture = System.Globalization.CultureInfo.GetCultureInfo("nn-NO");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/incidents.css" asp-append-version="true" />
 }
 <header class="dashboard-header flex-wrap">
     <div>
-        <p class="dashboard-card-kicker">IT-sec / NRK</p>
-        <h1 class="mb-1">Dataangrep og hacking</h1>
-        <p class="dashboard-muted mb-0">Siste meldingar frå NRK i Noreg og utlandet. Tidspunktet viser når saka vart publisert.</p>
+        <p class="dashboard-card-kicker">IT-sec</p>
+        <h1 class="mb-1">Norske dataangrep</h1>
+        <p class="dashboard-muted mb-0">Offentleg kjende hendingar ·
+            <a href="@NorwegianIncidentService.Source">FM CyberSecurity</a>
+            (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)
+        </p>
     </div>
-    <a class="btn btn-outline-secondary" href="@SecurityNewsService.NrkTopicUrl"
-       target="_blank" rel="noopener noreferrer">Opne temasida hos NRK ↗</a>
+    @if (Model.Data is { } snapshot)
+    {
+        <span class="dashboard-muted small">Henta @TimeZoneInfo.ConvertTime(snapshot.RetrievedAt, IncidentLogViewModel.Oslo).ToString("dd.MM.yyyy HH:mm")</span>
+    }
 </header>
 
-@if (!Model.Available)
+@if (Model.Data is not { } data)
 {
-    <p class="dashboard-card" role="status">Fekk ikkje henta nyheitene. Prøv igjen seinare eller opne temasida hos NRK.</p>
+    <p class="dashboard-card" role="status">Fekk ikkje henta ferske tal. Prøv igjen om eitt minutt eller opne kjelda ovanfor.</p>
 }
 else
 {
-    <ol class="dashboard-card list-unstyled" aria-label="Meldingar frå NRK, nyaste først">
-        @foreach (var item in Model.Articles)
+    var months = Model.Months().ToArray();
+    var max = Math.Max(1, months.Max(x => x.Count));
+    <form id="incident-filter" method="get" asp-action="Dataangrep" class="news-controls" role="search">
+        <input type="search" class="form-control news-search" name="q" value="@Model.Query" aria-label="Søk i hendingar" placeholder="Søk etter verksemd eller hending" />
+        <select name="sector" class="form-select news-select" aria-label="Sektor">
+            <option value="">Alle sektorar</option>
+            @foreach (var sector in data.Entries.Select(x => x.Sector).Distinct().Order())
+            {
+                <option selected="@(sector == Model.Sector)" value="@sector">@sector</option>
+            }
+        </select>
+        <select name="type" class="form-select news-select" aria-label="Angrepstype">
+            <option value="">Alle angrepstypar</option>
+            @foreach (var kind in data.Entries.Select(x => x.AttackType).Distinct().Order())
+            {
+                <option selected="@(kind == Model.AttackType)" value="@kind">@kind</option>
+            }
+        </select>
+        <button class="btn btn-outline-secondary" type="submit">Filtrer</button>
+        <a asp-action="Dataangrep">Nullstill</a>
+    </form>
+    <section class="dashboard-card mb-3" aria-label="Hendingar i utvalet">
+        <dl class="incident-totals">
+            <div><dt>Siste 30 dagar</dt><dd>@Model.Since(Model.Today.AddDays(-29))</dd></div>
+            <div><dt>Siste 12 månader</dt><dd>@Model.Since(Model.Today.AddYears(-1).AddDays(1))</dd></div>
+            <div><dt>Hittil i år</dt><dd>@Model.Since(new DateOnly(Model.Today.Year, 1, 1))</dd></div>
+        </dl>
+        <h2 class="h5">Hendingar per månad</h2>
+        <p class="dashboard-muted small">@(months[0].Month.ToString("MMMM yyyy", culture)) til @Model.Today.ToString("d. MMMM yyyy", culture) · Siste månad er ikkje fullført.</p>
+        <ol class="incident-chart">
+            @foreach (var point in months)
+            {
+                <li>
+                    <div><strong>@point.Count</strong><span style="height:@(Math.Round(point.Count * 100.0 / max))%"></span></div>
+                    <time datetime="@point.Month.ToString("yyyy-MM")">@point.Month.ToString("MMM", culture).TrimEnd('.')</time>
+                </li>
+            }
+        </ol>
+    </section>
+    <section class="dashboard-card">
+        <h2 class="h5">Hendingslogg · @Model.Entries.Count</h2>
+        @if (Model.Entries.Count == 0)
         {
-            <li class="digest-item py-3">
-                <article class="row g-2">
-                    <div class="col-12 col-md-3 col-xl-2 dashboard-muted small">
-                        @if (item.PublishedAt is { } published)
-                        {
-                            <time datetime="@published.ToString("O")">@TimeZoneInfo.ConvertTime(published, oslo).ToString("dd.MM.yyyy · HH:mm")</time>
-                        }
-                        else
-                        {
-                            <span>Ukjend dato</span>
-                        }
-                    </div>
-                    <div class="col-12 col-md-9 col-xl-10">
-                        <h2 class="h5 mb-0">
-                            <a href="@item.Url" target="_blank" rel="noopener noreferrer">@item.Title</a>
-                        </h2>
-                        @if (!string.IsNullOrWhiteSpace(item.Description) && item.Description != item.Title)
-                        {
-                            <p class="dashboard-muted mt-2 mb-0">@item.Description</p>
-                        }
-                    </div>
-                </article>
-            </li>
+            <p>Ingen treff. Prøv eit anna filter.</p>
         }
-    </ol>
+        @foreach (var entry in Model.Entries)
+        {
+            <article class="digest-item py-3">
+                <div class="news-card-meta">
+                    <time datetime="@entry.Date.ToString("yyyy-MM-dd")">@entry.Date.ToString("dd.MM.yyyy")</time>
+                    <span class="dashboard-card-badge">@entry.Sector</span>
+                    <span>@entry.AttackType</span>
+                </div>
+                <h3 class="h5 mt-2">@entry.Title</h3>
+                <p class="mb-1">@entry.Summary</p>
+                @if (entry.Caveat.Length > 0)
+                {
+                    <p class="dashboard-muted mb-1">@entry.Caveat</p>
+                }
+                <div class="d-flex flex-wrap gap-3 small">
+                    @foreach (var link in entry.Sources)
+                    {
+                        <a href="@link.AbsoluteUri" target="_blank" rel="noopener noreferrer">@link.Host ↗</a>
+                    }
+                </div>
+            </article>
+        }
+    </section>
+}
+
+@section Scripts {
+    <script>
+        (() => {
+            const form = document.getElementById('incident-filter');
+            const delay = @(Model.Data is null ? 65000 : 905000);
+            const due = Date.now() + delay;
+            let editing = false;
+            form?.addEventListener('input', () => editing = true);
+            function refresh() {
+                if (!document.hidden && !editing && Date.now() >= due) location.reload();
+            }
+            setTimeout(refresh, delay);
+            document.addEventListener('visibilitychange', refresh);
+        })();
+    </script>
 }

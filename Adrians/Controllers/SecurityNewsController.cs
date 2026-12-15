@@ -18,6 +18,12 @@ public sealed class SecurityNewsController(SecurityNewsService newsService) : Co
     }
 
     [HttpGet("/it-sec/dataangrep")]
-    public async Task<IActionResult> Dataangrep(CancellationToken cancellationToken) =>
-        View(await newsService.GetNrkAsync(cancellationToken));
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Dataangrep(
+        [FromServices] NorwegianIncidentService incidents,
+        string? sector, string? type, string? q, CancellationToken cancellationToken)
+    {
+        var data = await incidents.GetAsync(cancellationToken);
+        return View(new Adrians.ViewModels.IncidentLogViewModel(data, sector, type, q?.Trim()));
+    }
 }

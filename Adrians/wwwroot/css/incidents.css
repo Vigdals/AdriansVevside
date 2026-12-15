@@ -1,0 +1,48 @@
+.incident-totals {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .5rem;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 1rem;
+}
+.incident-totals dt, .incident-chart time {
+    color: var(--color-text-muted);
+    font-size: .82rem;
+}
+.incident-totals dd {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-weight: 700;
+}
+.incident-chart {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.incident-chart li > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    height: 10rem;
+    margin-top: 2rem;
+    border-bottom: 1px solid var(--color-border);
+    background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--color-border) calc(25% - 1px) 25%);
+}
+.incident-chart strong { font-size: .85rem; padding-bottom: .25rem; }
+.incident-chart span {
+    flex: none;
+    width: min(65%, 3.5rem);
+    border-radius: .3rem .3rem 0 0;
+    background: var(--color-success);
+}
+.incident-chart li:last-child span { background: var(--color-primary); }
+@media (max-width: 540px) {
+    .incident-chart time { font-size: .68rem; writing-mode: vertical-rl; margin-top: .35rem; }
+    .incident-totals dt { font-size: .72rem; min-height: 2.3rem; }
+}
