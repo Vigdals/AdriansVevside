@@ -1,13 +1,13 @@
 @model Adrians.ViewModels.SkiAreaViewModel
 @using Adrians.ViewModels
 @{
-    ViewData["Title"] = "Heggis";
+    ViewData["Title"] = "Heggmyrane";
     var page = new SkiAreaPageViewModel(
-        Model, "Heggis",
+        Model, "Heggmyrane",
         "https://sognskisenter.org/webkam/parkering/image.jpg",
         "Parkeringa · oppdaterer kvart minutt",
         "https://www.loyper.net/location/sognskisenter?lat=61.335538222693714&lng=7.21928243332502&zoom=14.757321853632988",
-        "Løyper.net", false);
+        "Løyper.net", true);
 }
 
 <partial name="_SkiAreaPage" model="page" />

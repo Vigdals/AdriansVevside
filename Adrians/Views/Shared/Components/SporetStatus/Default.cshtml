@@ -10,7 +10,7 @@
             <article class="dashboard-card dashboard-hover-card dashboard-ski-area">
                 <div class="dashboard-ski-heading">
                     <div>
-                        <p class="dashboard-card-kicker">Siste preparering</p>
+                        <p class="dashboard-card-kicker">Sist preppa</p>
                         <h2>@area.Name</h2>
                     </div>
                     <span class="dashboard-ski-status @(area.IsStale ? "is-stale" : "is-current")">
@@ -26,7 +26,10 @@
                         <div class="dashboard-ski-route @(fresh ? "is-fresh" : "")">
                             <div class="dashboard-ski-route-label">
                                 <strong>@(route.Name == area.Name ? "Løypenettet" : route.Name)</strong>
-                                <span>@(fresh ? "Nyleg preparert segment" : "Sist preparert segment")</span>
+                                @if (area.Name != "Heggmyrane")
+                                {
+                                    <span>@(fresh ? "Nyleg preparert segment" : "Sist preparert segment")</span>
+                                }
                             </div>
                             @if (route.LastPrepared is { } timestamp)
                             {
@@ -50,7 +53,7 @@
                             <text>Ingen ferske statusdata</text>
                         }
                     </span>
-                    <a href="https://sporet.no/" target="_blank" rel="noopener noreferrer">Sporet <span aria-hidden="true">↗</span></a>
+                    <a href="@area.SourceUrl" target="_blank" rel="noopener noreferrer">@area.SourceName <span aria-hidden="true">↗</span></a>
                 </div>
             </article>
         }

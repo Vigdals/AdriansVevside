@@ -1,0 +1,28 @@
+@model IReadOnlyList<Adrians.ViewModels.SporetStatusViewModel>
+@{
+    var oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
+}
+@foreach (var area in Model.OrderBy(a => a.Name))
+{
+    var pageAction = area.Name == "Heggmyrane" ? "Heggis" : area.Name;
+    var latest = area.Routes.Max(route => route.LastPrepared);
+    <li>
+        <a class="dropdown-item" asp-controller="Langrenn" asp-action="@pageAction">
+            @area.Name
+            <small class="d-block opacity-75">
+                @if (area.IsStale)
+                {
+                    <text>Preppestatus ukjend</text>
+                }
+                else if (latest is { } lastPrep)
+                {
+                    <text>Sist preppa @TimeZoneInfo.ConvertTime(lastPrep, oslo).ToString("dd.MM.yyyy · HH:mm")</text>
+                }
+                else
+                {
+                    <text>Ingen preparering registrert</text>
+                }
+            </small>
+        </a>
+    </li>
+}

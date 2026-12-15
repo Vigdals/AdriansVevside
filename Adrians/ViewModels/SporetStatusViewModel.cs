@@ -6,4 +6,8 @@ public sealed record SporetStatusViewModel(
     string Name,
     IReadOnlyList<SporetRouteStatus> Routes,
     DateTimeOffset? LastChecked,
-    bool IsStale);
+    bool IsStale)
+{
+    public string SourceName { get; init; } = "Sporet";
+    public string SourceUrl { get; init; } = "https://sporet.no/";
+}

@@ -10,6 +10,14 @@ var builder = WebApplication.CreateBuilder(args);
 // Cache
 // =======================
 builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient("loyper", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(10);
+    client.MaxResponseContentBufferSize = 2 * 1024 * 1024;
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("AdriansVevside/1.0 (vigdalpi.duckdns.org)");
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false });
+builder.Services.AddSingleton<HeggmyraneService>();
+builder.Services.AddHostedService<HeggmyraneService>(sp => sp.GetRequiredService<HeggmyraneService>());
 
 // =======================
 // HTTP-klientar / eksterne API
