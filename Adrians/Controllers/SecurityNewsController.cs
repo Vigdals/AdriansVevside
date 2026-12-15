@@ -16,4 +16,8 @@ public sealed class SecurityNewsController(SecurityNewsService newsService) : Co
     {
         return View(await newsService.GetNewsAsync(cancellationToken));
     }
+
+    [HttpGet("/it-sec/dataangrep")]
+    public async Task<IActionResult> Dataangrep(CancellationToken cancellationToken) =>
+        View(await newsService.GetNrkAsync(cancellationToken));
 }

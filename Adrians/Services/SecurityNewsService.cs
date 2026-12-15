@@ -4,21 +4,26 @@ using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
+using Microsoft.Extensions.Caching.Memory;
 using Adrians.Models;
 using Adrians.ViewModels;
 
 namespace Adrians.Services;
 
-// Every page request fetches each RSS feed afresh; no SecurityNews-specific caching.
 public sealed class SecurityNewsService(
     IHttpClientFactory httpClientFactory,
+    IMemoryCache cache,
     ILogger<SecurityNewsService> logger)
 {
     private const int MaxFeedBytes = 2_000_000;
 
+    public const string NrkTopicUrl = "https://www.nrk.no/nyheter/dataangrep-og-hacking-1.11351804";
+    private static readonly SecurityFeed Nrk = new("nrk", "NRK", "Sikkerheit", NrkTopicUrl + ".rss");
+
     // Fixed allowlist: feed addresses are never supplied by a browser user.
     private static readonly SecurityFeed[] Feeds =
     [
+        Nrk,
         new("nsm", "NSM", "Varsel", "https://nsm.no/rss/sarbarhetsvarsler-fra-nsm/"),
         new("cisa", "CISA", "Varsel", "https://www.cisa.gov/cybersecurity-advisories/alerts.xml"),
         new("bleeping", "BleepingComputer", "Sikkerheit", "https://www.bleepingcomputer.com/feed/"),
@@ -32,7 +37,7 @@ public sealed class SecurityNewsService(
     {
         // A failed feed must never take down the other feeds or the view.
         var results = await Task.WhenAll(
-            Feeds.Select(feed => ReadFeedAsync(feed, cancellationToken)));
+            Feeds.Select(feed => feed == Nrk ? ReadNrkAsync(cancellationToken) : ReadFeedAsync(feed, cancellationToken)));
 
         var articles = results
             .SelectMany(result => result.Articles)
@@ -52,6 +57,26 @@ public sealed class SecurityNewsService(
 
         var now = DateTimeOffset.UtcNow;
         return new SecurityNewsViewModel(articles, sources, now, SecurityNewsDigestService.Create(articles, now));
+    }
+
+    public async Task<NrkTimelineViewModel> GetNrkAsync(CancellationToken cancellationToken)
+    {
+        var result = await ReadNrkAsync(cancellationToken);
+        var items = result.Articles
+            .OrderByDescending(a => a.PublishedAt)
+            .DistinctBy(a => a.Url, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        return new NrkTimelineViewModel(items, result.Available);
+    }
+
+    private async Task<FeedResult> ReadNrkAsync(CancellationToken cancellationToken)
+    {
+        if (cache.TryGetValue<FeedResult>(Nrk.Url, out var cached) && cached is not null)
+            return cached;
+
+        var result = await ReadFeedAsync(Nrk, cancellationToken);
+        cache.Set(Nrk.Url, result, result.Available ? TimeSpan.FromMinutes(5) : TimeSpan.FromSeconds(30));
+        return result;
     }
 
     private async Task<FeedResult> ReadFeedAsync(SecurityFeed feed, CancellationToken cancellationToken)

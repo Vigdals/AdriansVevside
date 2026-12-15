@@ -1,0 +1,51 @@
+@model Adrians.ViewModels.NrkTimelineViewModel
+@using Adrians.Services
+@{
+    ViewData["Title"] = "Dataangrep og hacking · NRK";
+    var oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
+}
+<header class="dashboard-header flex-wrap">
+    <div>
+        <p class="dashboard-card-kicker">IT-sec / NRK</p>
+        <h1 class="mb-1">Dataangrep og hacking</h1>
+        <p class="dashboard-muted mb-0">Siste meldingar frå NRK i Noreg og utlandet. Tidspunktet viser når saka vart publisert.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="@SecurityNewsService.NrkTopicUrl"
+       target="_blank" rel="noopener noreferrer">Opne temasida hos NRK ↗</a>
+</header>
+
+@if (!Model.Available)
+{
+    <p class="dashboard-card" role="status">Fekk ikkje henta nyheitene. Prøv igjen seinare eller opne temasida hos NRK.</p>
+}
+else
+{
+    <ol class="dashboard-card list-unstyled" aria-label="Meldingar frå NRK, nyaste først">
+        @foreach (var item in Model.Articles)
+        {
+            <li class="digest-item py-3">
+                <article class="row g-2">
+                    <div class="col-12 col-md-3 col-xl-2 dashboard-muted small">
+                        @if (item.PublishedAt is { } published)
+                        {
+                            <time datetime="@published.ToString("O")">@TimeZoneInfo.ConvertTime(published, oslo).ToString("dd.MM.yyyy · HH:mm")</time>
+                        }
+                        else
+                        {
+                            <span>Ukjend dato</span>
+                        }
+                    </div>
+                    <div class="col-12 col-md-9 col-xl-10">
+                        <h2 class="h5 mb-0">
+                            <a href="@item.Url" target="_blank" rel="noopener noreferrer">@item.Title</a>
+                        </h2>
+                        @if (!string.IsNullOrWhiteSpace(item.Description) && item.Description != item.Title)
+                        {
+                            <p class="dashboard-muted mt-2 mb-0">@item.Description</p>
+                        }
+                    </div>
+                </article>
+            </li>
+        }
+    </ol>
+}
