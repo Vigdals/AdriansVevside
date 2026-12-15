@@ -1,29 +1,48 @@
 # AdriansVevside
 
-Personleg nettside og dashboard utvikla i **ASP.NET Core MVC på .NET 10**, med vêr, fotball, informasjon frå Raspberry Pi og ei nyheitsoversikt for utvikling og informasjonssikkerheit. Prosjektet er eit hobbyprosjekt og blir drifta med Docker, MariaDB og Nginx på Raspberry Pi.
+[Opne dashbordet](https://vigdalpi.duckdns.org/) · [Langrenn](https://vigdalpi.duckdns.org/Langrenn) · [Norske dataangrep](https://vigdalpi.duckdns.org/it-sec/dataangrep) · [Drift på Raspberry Pi](#drift-på-raspberry-pi)
 
-**Nettside:** https://vigdalpi.duckdns.org  
-**Kjeldekode:** https://github.com/Vigdals/AdriansVevside  
-**Lisens:** [MIT](LICENSE)
+Personleg, offentleg dashbord for Sogndal med vêr, skiløyper, fotball, nyheiter og driftsstatus. Bygd med **ASP.NET Core MVC på .NET 10**, Razor, Bootstrap og JavaScript. Nginx tek imot HTTPS og sender trafikken vidare til webappen i Docker på ein Raspberry Pi 4.
 
-> Denne README-en dokumenterer koden i `main` per oktober 2026. Han beskriv ikkje nødvendigvis alle manuelle endringar på den faktiske serveren. Føresetnader for Nginx, sertifikat, ekstern overvaking og deploy må kontrollerast på verten.
+**Ingen innlogging og ingen database.** MariaDB, brukarkontoar og tilhøyrande oppsett er fjerna. Du treng verken tilkoplingsstreng, migreringar eller ein administratorbrukar. API-nøklar til eksterne tenester er noko anna enn innlogging på nettsida.
 
-## Funksjonar og ruter
+## Kom i gang
 
-| Rute | Innhald | Datakjelde |
+Køyr frå prosjektsrota med Git og .NET 10 SDK. Docker, Pi og API-nøklar er ikkje nødvendige for å starte appen.
+
+```sh
+git clone https://github.com/Vigdals/AdriansVevside.git
+cd AdriansVevside
+dotnet restore Adrians.sln
+dotnet build Adrians.sln -c Debug --no-restore
+dotnet run --project Adrians/Adrians.csproj --launch-profile Adrians
+```
+
+Opne [localhost:7289](https://localhost:7289) med utviklarsertifikat, eller sjå adressene i terminalen. Profilen lyttar også på HTTP-port 5063. Bruk `dotnet watch --project Adrians/Adrians.csproj` ved utvikling.
+
+**Manglande kort lokalt?** Snødjupn og Barça treng nøklar. Pi-status og to av løypeområda brukar filer frå verten. «Preppestatus ukjend» for Hodlekve og Brunestegen på ein utviklings-PC er normalt utan desse filene.
+
+## Sider og datakjelder
+
+| Rute | Innhald | Kjelde og oppdatering |
 | --- | --- | --- |
-| `/` | Dashboard med klokke, vêr, neste Sogndal-/Barcelona-kamp, tømmekalender, nedteljingar og Pi-/tenestestatus | met.no, NIFS, SIMAS/Norkart, Uptime Kuma og lokal deploy-status |
-| `/Home/Pi` | Forenkla informasjonsskjerm med klokke, vêr og tømmekalender; automatisk oppfrisking kvart femte minutt | Som over |
-| `/it-sec` | Samla nyheiter om sikkerheit og utvikling, med søk og filter for kjelde, kategori og tidsrom | RSS/Atom, sjå nedanfor |
-| `/HackerNews` | Artiklar frå Hacker News | Hacker News API |
-| `/Fpl` | Komande fristar i Fantasy Premier League | FPL API |
-| `/Barca` | Komande Barcelona-kampar | football-data.org |
-| `/Langrenn` | Snødjupn og korttidsvêr for utvalde stader | MET Frost og met.no |
-| `/Langrenn/Heggis`, `/Langrenn/Hodlekve`, `/Langrenn/Brunestegen` | Detaljvisingar for vêr og eventuelt snødjupn | MET Frost og met.no |
+| `/` | Klokke, vêr, renovasjon, neste kamp for Sogndal og Barcelona, løyper, nedteljingar og driftsstatus | MET, SIMAS/Norkart, NIFS, løypetenestene, Uptime Kuma og lokal status. Dashbordet friskar opp innhald kvart femte minutt. |
+| `/Home/Pi` | Forenkla infoskjerm med klokke, vêr og tømmekalender | Lastar sida på nytt kvart femte minutt. |
+| `/Langrenn` | Preparering, snødjupn og vêr | Sporet, Løyper.net, MET Frost og korttidsvarsel. |
+| `/Langrenn/Heggis`, `/Langrenn/Hodlekve`, `/Langrenn/Brunestegen` | Områdesider med løypekart, webkamera og vêr | Heggis er Heggmyrane. Langrennskameraet der blir oppdatert kvart minutt. |
+| `/it-sec` | Prioriterte tryggleiksnyheiter, søk og filter | RSS/Atom. Gamle lenkjer til `/digi` og `/digi/index` blir vidaresende. |
+| `/it-sec/dataangrep` | Norske dataangrep med nøkkeltal, månadsgraf og hendingslogg | FM CyberSecurity, sjå nedanfor. |
+| `/WowNews` | WoW Forever, vekesamandrag, filter og ressursar | Wowhead Classic Series og The Forever Era (Blue Posts). 60 sekund mellom oppfriskingar. Ved feil kan siste vellukka innhenting vere lagra i inntil 24 timar. |
+| `/HackerNews` | Artiklar frå Hacker News | Hacker News API, 15 minutt i minnet. |
+| `/Fpl` | Fristar i Fantasy Premier League | FPL API, éin time i minnet. |
+| `/Barca` | Komande Barcelona-kampar | football-data.org. Dashbordet nyttar NIFS i staden. |
+| `/healthz` | Svarar med `ok` når webappen svarar | Sjekkar ikkje eksterne kjelder, cron eller datakvalitet. |
 
-### Nyheitsoversikta på /it-sec
+[Morgonguiden](https://morningsguide.duckdns.org/) og [WoW Forever Countdown](https://wowforevercountdown.duckdns.org/) er eigne appar med separate bygg og utrullingar, ikkje MVC-ruter i dette prosjektet.
 
-`SecurityNewsController` hentar og slår saman nyheiter frå:
+### IT-sec og hendingsloggen
+
+`SecurityNewsService` hentar og slår saman nyheiter frå:
 
 - **NSM**: sårbarheitsvarsel
 - **CISA**: sikkerheitsvarsel
@@ -35,173 +54,152 @@ Personleg nettside og dashboard utvikla i **ASP.NET Core MVC på .NET 10**, med 
 
 Artiklane blir sorterte etter publiseringstidspunkt (nyaste først) og avgrensa til 180 samla treff. Sida støttar søk og filtrering i nettlesaren utan nye serverkall. Kvar feed blir henta uavhengig, med om lag åtte sekund timeout og maksimum 35 artiklar per kjelde. Sida hentar ferske data ved kvar lasting og viser kva kjelder som ikkje svarar. Kjelder kan endre feed-adresser eller blokkere automatisk innhenting.
 
-Kjeldene ligg i `Adrians/Services/SecurityNewsService.cs`. `SecurityNewsDigestService` vel inntil fem daterte saker frå siste veka, med vekt på utnytting, alvorlege sårbarheiter, offisielle varsel og utviklingsplattformer. Utvalet byggjer på ord i tittel og utdrag, ikkje ei verifisert risikovurdering. Gamle lenkjer til `/Digi` og `/Digi/Index` går vidare til `/it-sec`.
+Kjeldene ligg i `Adrians/Services/SecurityNewsService.cs`. `SecurityNewsDigestService` vel inntil fem daterte saker frå siste veka, med vekt på utnytting, alvorlege sårbarheiter, offisielle varsel og utviklingsplattformer. Utvalet byggjer på ord i tittel og utdrag, ikkje ei verifisert risikovurdering.
 
-## Teknologi
+[Norske dataangrep](Adrians/Services/NorwegianIncidentService.cs) les [CSV-en](https://fmcybersecurity.com/data/attacks/c-no-nb.csv) direkte frå **[FM CyberSecurity, Dataangrep i Norge](https://fmcybersecurity.com/innsikt/dataangrep/norge/)** ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Appen vel norske rader, fjernar duplikat etter ID og grupperer data for vising. Dette er offentleg kjende hendingar, ikkje ei fullstendig teljing av alle angrep.
 
-- **.NET 10 / ASP.NET Core MVC / Razor**
-- **Bootstrap 5** og eigen CSS/JavaScript
-- **IHttpClientFactory**, `IMemoryCache` og eksterne REST-/RSS-tenester
-- **Docker / Docker Compose**, `Dockerfile` og `Dockerfile.pi`
-- **Nginx**, HTTPS-sertifikat frå Let's Encrypt og DNS handtert utanfor applikasjonen
-- **GitHub Actions**, Dependabot og CodeQL
+- Søk, sektor og angrepstype påverkar både tala, grafen og loggen. Dei siste 12 månadene er eit rullerande tidsrom. Grafen viser 12 kalendermånader med inneverande månad til og med i dag.
+- Første førespurnad etter 15 minutt hentar nye data. Samtidige lesarar deler éi henting. Ingen lokal CSV, database eller cron-jobb. «Henta» er tidspunktet for nedlasting, ikkje siste hending.
+- Ved feil viser appen ikkje gamle tal. Nytt forsøk er mogleg etter eitt minutt. Ei synleg side utan påbegynt filterendring lastar seg automatisk på nytt.
 
-## Prosjektstruktur
+## Konfigurasjon
 
-~~~text
-Adrians.sln
-Adrians/
-  Adrians.csproj
-  Program.cs                  Oppstart, DI, HTTP-klientar, cache og ruting
-  Controllers/                MVC-endepunkt
-  Services/                   Vêr, fotball, tømmekalender, Uptime Kuma, Pi-status m.m.
-  Resources/                  API-klientar og konfigurasjonsmodellar
-  Models/                     Domene- og API-modellar
-  ViewModels/                 Visingsmodellar
-  Views/                      Razor-visingar og felles layout
-  wwwroot/                    CSS, JS, bilete, vêr-ikon og offentlege statusfiler
-  appsettings.json            Ikkje-sensitive standardverdiar
-Dockerfile                    Bygg og publish med .NET 10 SDK i Docker
-Dockerfile.pi                 Berre runtime; krev lokal publish/-mappe
-docker-compose.yml            web og nginx
-nginx/app.conf                Døme på proxy-konfigurasjon (ikkje automatisk montert)
-.env.example                  Utgangspunkt for lokal Docker-konfigurasjon
-.github/workflows/            CodeQL, ZAP og manuell tryggleiksskann
-~~~
-
-## Føresetnader
-
-For lokal utvikling:
-
-- .NET **10 SDK**
-- Git
-- Docker med Docker Compose ved behov for containerkøyring
-- Eventuelt Visual Studio eller VS Code
-
-For Raspberry Pi-drift treng du òg Docker Engine/Compose, .NET 10 SDK på verten dersom du brukar `Dockerfile.pi`-løpet, ein fungerande reverse proxy og DNS/TLS-oppsett. Docker-imaga for .NET 10 må støtte arkitekturen på verten.
-
-## Lokal utvikling (Windows / PowerShell)
-
-Du treng .NET 10 SDK og Git. Ingen database er nødvendig.
+Bruk User Secrets i utvikling. Byt ut plasshaldarane lokalt. Unngå å lagre reelle verdiar i delt terminalhistorikk.
 
 ```powershell
-git clone https://github.com/Vigdals/AdriansVevside.git
-cd AdriansVevside
 cd Adrians
 dotnet user-secrets set "Frost:ClientId" "<klient-id>"
 dotnet user-secrets set "Frost:ClientSecret" "<klienthemmelegheit>"
-dotnet user-secrets set "FootballData:ApiKey" "<api-nokkel>"
+dotnet user-secrets set "FootballData:ApiKey" "<api-nøkkel>"
 cd ..
-dotnet restore .\Adrians.sln
-dotnet build .\Adrians.sln -c Debug
-dotnet run --project .\Adrians\Adrians.csproj
 ```
 
-Dei tre API-nøklane trengst berre for Frost og Barca. Andre eksterne integrasjonar kan svare utan nøklar. Utviklingsprofilen brukar `https://localhost:7289` og `http://localhost:5063`.
+| ASP.NET Core | Compose eller standardverdi | Bruk |
+| --- | --- | --- |
+| `Frost:ClientId`, `Frost:ClientSecret` | `FROST_CLIENT_ID`, `FROST_CLIENT_SECRET` i `.env` | Begge trengst for snømålingar. Frost-resultat blir lagra i 30 minutt. |
+| `FootballData:ApiKey` | `FOOTBALLDATA_API_KEY` i `.env` | API-nøkkel for Barça. `FootballData:ApiUrl` styrer adressa. |
+| `UptimeKuma:Enabled`, `BaseUrl`, `StatusPageSlug`, `CacheSeconds` | Compose: på, `http://uptime-kuma:3001/`, `vigdalpi`, 60 sekund | Offentleg status og hjarteslag. Kuma er ein eigen container. |
+| `Sporet:StatusPath` | `/app/sporet/status.json` | Hodlekve |
+| `Sporet:BrunestegenStatusPath` | `/app/sporet/brunestegen.json` | Brunestegen |
 
-## Docker og Raspberry Pi
+[.env.example](.env.example) er ein mal. Compose les `.env` og miljøvariablar. [docker-compose.yml](docker-compose.yml) omset nøklane til ASP.NET Core-format med dobbel understrek. `SPORET_STATUS_DIR` vel **vertsmappa** som blir montert i containeren, ikkje stien i .NET. Endringar i `.env` krev at Compose opprettar webcontaineren på nytt, ikkje berre ein omstart.
 
-`docker-compose.yml` inneheld no berre `web` og `nginx`. MariaDB er ikkje lenger ein del av prosjektet. Eksisterande Docker-datavolum blir ikkje sletta av kodeendringa.
+## Langrenn og e-postvarsel
 
-`Dockerfile` byggjer heile prosjektet i Docker. `Dockerfile.pi` brukar ein ferdig lokal `publish/`-katalog og har helsesjekk mot `/healthz`. Compose nyttar `Dockerfile.pi`.
+[SporetStatusViewComponent](Adrians/ViewComponents/SporetStatusViewComponent.cs) deler status mellom dashbord, områdesider og Langrenn-menyen under same sidevising. Tidspunkt blir viste i norsk tid. «Sist preppa» er nyaste registrering, ikkje ein garanti for at heile løypa er ferdig.
+
+| Område | Produsent | Når og kva |
+| --- | --- | --- |
+| Hodlekve | `sporet-varsel` på Pi-en | Minutt 00, 05, 10 osv. Lysløypa Sogndal (10058) og Sogndal øvre løype (10059). Menyen viser nyaste av dei to. |
+| Brunestegen | `sporet-brunestegen` på Pi-en | Minutt 02, 07, 12 osv. Rute 10756. |
+| Heggmyrane | [HeggmyraneService](Adrians/Services/HeggmyraneService.cs) i webappen | Ved oppstart og kvart femte minutt frå [Sogn Skisenter på Løyper.net](https://www.loyper.net/location/sognskisenter). Les områdetid frå data i HTML. Endringar i sideformatet kan bryte uttrekket. |
+
+Dei to lokale Python-jobbane står for e-postvarslinga, også når nettsida ikkje er i bruk. Dei ligg utanfor Git og brukar eiga godkjenning mot Sporet og eigen SMTP-konfigurasjon. Heggmyrane-tenesta viser berre status. Ikkje monter konfigurasjonsmappa med token og SMTP-passord i webappen.
+
+**Skil mellom sist sjekka og sist preppa.** Webappen les JSON-objektet `segment`, med nøkkel `rute-ID/segment-ID` og Unix-tid i sekund. Manglande eller uleseleg fil, meir enn 15 minutt sidan fila vart skriven eller `avvist: true` gir ukjend status. Ei løype som ikkje er preppa på fleire månader, kan likevel ha fersk status.
+
+### Test med lokale eksempeldata
+
+Køyr i PowerShell frå repo-rota. Filer og miljøvariablar gjeld berre lokal testing. Køyr blokka på nytt når filene blir for gamle.
+
+```powershell
+$dir = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))
+$env:Sporet__StatusPath = Join-Path $dir.FullName 'status.json'
+$env:Sporet__BrunestegenStatusPath = Join-Path $dir.FullName 'brunestegen.json'
+$t = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+@{segment=@{'10058/1'=$t; '10059/2'=($t-3600)}} | ConvertTo-Json | Set-Content $env:Sporet__StatusPath -Encoding ascii
+@{segment=@{'10756/1'=($t-7200)}} | ConvertTo-Json | Set-Content $env:Sporet__BrunestegenStatusPath -Encoding ascii
+dotnet run --project Adrians/Adrians.csproj
+```
+
+## Drift på Raspberry Pi
+
+Driftsoppsettet er basert på Raspberry Pi 4, Debian 12 (Bookworm) på ARM64, Docker Engine med Compose og .NET 10 SDK på verten. Dette er ikkje ei komplett oppskrift for ein blank Pi. Vertsskript, cron, DNS, TLS, Docker-nettverk og innhaldet i eksisterande volum blir ikkje installerte av Git.
+
+```text
+DuckDNS → Nginx (80/443, TLS) → web (Kestrel, HTTP 8080)
+                                  ├─ eksterne API, RSS og CSV
+                                  ├─ Uptime Kuma på delt Docker-nettverk
+                                  ├─ /app/wwwroot/status/deploy.json  ← deploy på verten
+                                  └─ /app/sporet/*.json               ← cron på verten
+```
+
+Compose definerer berre `web` (container `adriansvevside`) og `nginx`. Port 8080 er intern. Begge har `restart: unless-stopped`. Nginx ventar på frisk webcontainer ved oppstart av heile oppsettet.
+
+| Lagring | Føremål |
+| --- | --- |
+| `./Adrians/wwwroot/status` → `/app/wwwroot/status:ro` | [PublicPiStatusService](Adrians/Services/PublicPiStatusService.cs) les valfri `deploy.json`. Alt under webrota kan bli offentleg. Bruk berre publiserbare felt frå [PublicPiStatus](Adrians/Models/PublicPiStatus.cs), aldri rå loggar. |
+| `SPORET_STATUS_DIR` → `/app/sporet:ro` | Standard på verten er `/home/pi/.local/state/sporet`. Heile mappa er montert, utanfor webrota. |
+| `dataprotection_keys` | ASP.NET Core Data Protection. Dette er ikkje eit brukardatalager. |
+| `nginx_conf`, `certbot_www`, `letsencrypt`, `nginx_cache` | Nginx-konfigurasjon, ACME-validering, sertifikat og cache. [nginx/app.conf](nginx/app.conf) er ikkje direkte montert. |
+
+### Automatisk utrulling og vedlikehald
+
+Pi-en sjekkar normalt `main` kvart femte minutt med `~/deploy-adriansvevside.sh`. Ein PR åleine endrar ikkje produksjon. GitHub Actions er ikkje sjølve utrullinga. Kontroller aktiv tidsplan med `crontab -l` og `/etc/cron.d/` på verten. Kommandohistorikk viser kva som er køyrt, ikkje om siste jobb var vellukka.
+
+| Vertsskript utanfor repoet | Oppgåve |
+| --- | --- |
+| `~/deploy-adriansvevside.sh` | Oppdaterer utsjekka kode, byggjer og rullar ut webappen. Sjå `~/deploy-adriansvevside.log` og offentleg deploy-status. |
+| `~/deploy-vigdals-morningsguide.sh`, `~/deploy-wowforever.sh` | Separate utrullingar. Unngå parallelle .NET-bygg på Pi-en. |
+| `~/scripts/pi-maintenance.sh` | Lokalt vedlikehald. `check` er brukt for kontroll, `nginx` og `apps` for oppdateringar. Les gjeldande skript før køyring. Felles byggelås: `/tmp/pi-dotnet-build.lock` med `flock`. |
+| `~/renew-vigdalpi-cert.sh` | Fornying av TLS-sertifikat. Kontroller utløpsdato og at Nginx har lasta nytt sertifikat. |
+| `~/backup-adriansvevside.sh` | Lokal backup. Kontroller innhald og gjenoppretting etter at databasen vart fjerna. |
+| `~/.local/bin/sporet-varsel`, `~/.local/bin/sporet-brunestegen` | Løypestatus og e-post, starta frå eigne filer i `/etc/cron.d/`. |
+
+### Manuell bygging på ein konfigurert vert
+
+[Dockerfile.pi](Dockerfile.pi) kopierer **ferdig publiserte filer**. Eit nytt Docker-bygg utan ny `dotnet publish` kan dermed køyre gammal kode. [Dockerfile](Dockerfile) er eit alternativ som byggjer frå kjeldekode i fleire steg. Compose brukar Pi-varianten.
+
+Bruk normalt deploy-skriptet. Ved manuell testing: avklar først at ingen automatisk jobb køyrer eller vil overskrive testen. Kontroller grein og commit. Denne sekvensen oppdaterer berre webappen og føreset eksisterande nettverk og proxy.
 
 ```bash
-cp .env.example .env
-# Set API-nøklar ved behov.
-dotnet restore Adrians.sln
-dotnet publish Adrians/Adrians.csproj -c Release -o publish /p:UseAppHost=false
-docker compose config
-docker compose up -d --build web
-docker exec adriansvevside curl -fsS http://127.0.0.1:8080/healthz
+cd ~/AdriansVevside
+git status --short --branch
+git log -1 --oneline
+docker compose config -q &&
+dotnet publish Adrians/Adrians.csproj -c Release -o publish /p:UseAppHost=false &&
+docker compose up -d --build --no-deps --wait web
 ```
 
-På eksisterande vert er det tryggare å oppdatere berre web-appen enn å starte heile stacken på nytt. Nginx-konfigurasjon, TLS-sertifikat og eventuelt eksisterande nettverk må kontrollerast på verten. `nginx/app.conf` er ikkje automatisk montert av Compose.
+Ved første oppsett: kopier `.env.example` til `.env` berre om fila ikkje finst, avgrens lesetilgangen og fyll ut lokale verdiar. Nginx treng i tillegg gyldig konfigurasjon og sertifikat i voluma. Andre appar og Uptime Kuma må dele eit Docker-nettverk med tenesta som skal nå dei. Manuelle nettverkstilkoplingar kan forsvinne når containerar blir oppretta på nytt.
 
-### Innstillingar
+### Driftskontroll og feilsøking
 
-| Nøkkel | Bruk |
-| --- | --- |
-| `Frost:ClientId` / `Frost:ClientSecret` | Snødata frå MET Frost |
-| `FootballData:ApiKey` | Barcelona-kampar |
-| `FootballData:ApiUrl` | URL for football-data.org |
-| `UptimeKuma:Enabled` | Slå på tenestestatus |
-| `UptimeKuma:BaseUrl` | Adresse til Uptime Kuma |
-| `UptimeKuma:StatusPageSlug` | Offentleg statusside |
-| `UptimeKuma:CacheSeconds` | Cachetid |
+Køyr frå repo-rota på Pi-en. Kontroller først webappen, så proxyen og til slutt dei eksterne datakjeldene.
 
-Produksjonsvariablar for API-nøklar blir sett i `.env` og vidareført av Compose. Ikkje legg verkelege hemmelegheiter i repoet.
-
-Dei aktive sidene hentar elles data frå met.no, NIFS, FPL, Hacker News, SIMAS/Norkart og RSS-kjelder. `PublicPiStatusService` les `Adrians/wwwroot/status/deploy.json` som blir produsert utanfor applikasjonen. Fila er valfri og manglande status blir vist som ukjend.
-
-## Drift og feilsøking
-
-~~~bash
-# Containerstatus og loggar
+```bash
 docker compose ps
-docker logs --tail 100 adriansvevside
-docker logs --tail 100 mariadb
-docker logs --tail 100 nginx
+docker compose logs --tail 60 web nginx
+docker compose exec -T web curl -fsS http://127.0.0.1:8080/healthz
+docker compose exec -T nginx nginx -t
+curl -fsS https://vigdalpi.duckdns.org/healthz
+systemctl is-active cron
+sudo journalctl -u cron --since "20 minutes ago" | grep -E 'sporet|deploy-adriansvevside'
+docker compose exec -T web ls -l /app/sporet/status.json /app/sporet/brunestegen.json /app/wwwroot/status/deploy.json
+```
 
-# Liveness i web-containeren
-docker exec adriansvevside curl -fsS http://127.0.0.1:8080/healthz
+| Symptom | Sjekk først |
+| --- | --- |
+| Ny commit, gammal side | Samanlikn `git rev-parse --short HEAD`, deploy-loggen og commit i `deploy.json`. Sjekk publisering og om byggelåsen var opptatt. |
+| Intern helsesjekk OK, ekstern feilar | DNS, sertifikat, Nginx-logg, proxy-mål og delt nettverk etter ny container. `nginx -t` testar konfigurasjonen, ikkje at appen svarar. |
+| Pi-status ukjend | Kontroller statusfila, lesetilgang og JSON-format. Kuma-status kjem separat via nettverket. |
+| Hodlekve eller Brunestegen ukjend | Sjekk endringstid på JSON-filene og `cron.log` eller `brunestegen.log` i statusmappa. Ved 401 må tilgangen fornyast på verten. Cron-loggen viser oppstart, ikkje at API-kallet lukkast. |
+| Heggmyrane ukjend | Sjå etter åtvaringar frå `HeggmyraneService` og kontroller om kjeldesida har endra format. |
+| Manglande IT-sec-saker eller graf | Sjå kjeldestatus og loggar frå `SecurityNewsService` eller `NorwegianIncidentService`. Sjekk tilgjenge, tidsavbrot og feltformat. |
 
-# Ekstern sjekk når DNS/TLS/proxy er konfigurert
-curl -fsSI https://vigdalpi.duckdns.org/healthz
-~~~
+**Gjenoppretting:** Ta vare på sist kjende gode commit eller image, vertsskript, cron-oppsett, konfigurasjon og nødvendige volum i sikra backup. Test at dei kan gjenopprettast. Ved feil etter fletting: reverser endringa i Git og rull ut på nytt. Ei lokal tilbakerulling kan bli overskriven ved neste automatiske sjekk. Unngå `docker compose down -v` som feilsøking, då mellom anna Nginx-konfigurasjon og sertifikat ligg i volum.
 
-`/healthz` returnerer `ok` når ASP.NET Core svarar. **Dette er berre liveness**, ikkje ein test av databasen, RSS, eksterne API eller Uptime Kuma.
+## Kode og kvalitetssikring
 
-Ved feil:
+- [Program.cs](Adrians/Program.cs): konfigurasjon, DI, HTTP-klientar, minnecache, bakgrunnsteneste og ruting.
+- `Adrians/Controllers`, `Services` og `Resources`: MVC-handlingar, datainnhenting og API-klientar.
+- `Models`, `ViewModels`, `ViewComponents` og `Views` under `Adrians/`: datatypar og Razor-visingar. `wwwroot/` inneheld offentleg CSS, JavaScript og statiske filer.
+- [CodeQL](.github/workflows/codeql.yml) analyserer C#. [ZAP Baseline](.github/workflows/zap-baseline.yml) sjekkar den offentlege sida dagleg eller manuelt. Funn stoppar ikkje nødvendigvis køyringa. [Dependabot](.github/dependabot.yml) sjekkar NuGet, Docker og GitHub Actions kvar veke.
 
-1. Sjekk `docker compose ps` og loggane til den aktuelle tenesta.
-2. Kontroller at `.env` og connection string samsvarer med MariaDB-brukaren.
-3. Ver sikker på at `publish/` er oppdatert **før** Pi-imaget blir bygd.
-4. Ved blanke kort: undersøk om den aktuelle eksterne API-tenesta svarar og om tilhøyrande legitimasjon er sett.
-5. Ved feil på `/it-sec`: sjekk status per feed og åtvaringar for `SecurityNewsService` i loggane.
-6. Ved feil på HTTPS: sjekk Nginx-konfigurasjonen, DNS, sertifikat og proxy-nettverk.
+Lag ei eiga grein og ein PR. Køyr `dotnet build Adrians.sln -c Release` og test endra ruter på stor og liten skjerm, også utan eksterne data. Løysinga inneheld ikkje eit eige testprosjekt.
 
-**Ikkje bruk `docker compose down -v` som eit vanleg feilsøkingstiltak.** Det kan slette database- og konfigurasjonsvolum. Ta backup og ver sikker på kva volum som blir sletta.
-
-## CI og sikkerheit
-
-Arbeidsflytar i `.github/workflows/`:
-
-- **CodeQL:** C#-analyse på push og PR mot `main`, nattleg plan og manuell start. GitHub Actions køyrer også restore og build i denne flyten.
-- **Dependabot:** vekentleg kontroll av NuGet, Docker og GitHub Actions.
-- **ZAP Baseline:** planlagd dagleg kontroll av den offentlege nettsida og manuell start. `fail_action: false` betyr at funn ikkje automatisk stoppar arbeidsflyten.
-- **ChainDrop-kontroll:** manuell supply-chain-skann.
-
-Sikkerheitsprinsipp for drift:
-
-- Hald hemmelegheiter utanfor Git; bruk User Secrets lokalt og miljøvariablar eller tryggare løysing for produksjon.
-- Ikkje opne Uptime Kuma-administrasjon, Docker-socket eller andre administrasjonsgrensesnitt mot internett.
-- Avgrens tilgangen til reverse proxy, oppdater base-image og bibliotek jamleg, og overvåk feil i CI og containerloggar.
-- Gå gjennom tredjeparts-RSS og eksterne API med tanke på feilsituasjonar, timeout og endringar i responsformat.
-- Ver merksam på at `/healthz` ikkje dokumenterer full applikasjonshelse.
-
-### Kjende avgrensingar og teknisk gjeld
-
-Desse punkta er observerte i repoet og er **ikkje** automatisk utbetra av dokumentasjonsendringa:
-
-- Autentisering/autorisasjon for `RPG` og `Game` er ikkje ferdig konfigurert i `Program.cs`.
-- Det er ikkje ein eigen automatisert testprosjektstruktur i løysinga.
-- `nginx/app.conf` er ikkje bunden til Compose og kan avvike frå faktisk produksjonskonfigurasjon.
-- Deploy-script, sertifikatfornying og generering av `deploy.json` ligg utanfor repoet.
-- `wwwroot/.well-known/Security.txt` peikar i `Canonical` til ei eldre Azure-adresse. Kontroller at offentleg `security.txt` peikar til gjeldande domene.
-- Nokre aktive controllerar brukar direkte API-kall og har ikkje like gjennomført feiltoleranse som dashboardet og RSS-aggregatoren.
-- Kontroller at sikkerheitsheaderar, forwarded headers og HTTPS-omdirigering fungerer med den faktiske proxy-konfigurasjonen.
-
-## Bidrag og vedlikehald
-
-Lag eiga grein og pull request. Før fletting bør du minst kontrollere:
-
-~~~bash
-dotnet restore Adrians.sln
-dotnet build Adrians.sln -c Release
-~~~
-
-Test relevante ruter manuelt når endringa krev nettverk eller eksterne API. For endringar i database, Docker eller Nginx bør du òg verifisere backup, oppstart og rollback.
+Hald nøklar, tilgangstoken, SMTP-oppsett, HAR-filer, kommandologgar og private backup-filer utanfor Git. Bruk `docker compose config -q` for validering utan å skrive ut miljøverdiar. Ikkje legg administratorgrensesnitt eller Docker-socket bak den offentlege nettsida.
 
 ## Lisens
 
-MIT. Sjå [LICENSE](LICENSE).
+Koden har [MIT-lisens](LICENSE). Eksterne data, bilete og nyheiter har eigne vilkår.
