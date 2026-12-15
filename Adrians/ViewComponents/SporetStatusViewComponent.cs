@@ -17,11 +17,25 @@ public sealed class SporetStatusViewComponent : ViewComponent
         _heggmyrane = heggmyrane;
     }
 
-    public IViewComponentResult Invoke(string? area = null)
+    public IViewComponentResult Invoke(string? area = null, bool menu = false)
+    {
+        // Share one snapshot between the page and its navigation.
+        if (HttpContext.Items[typeof(SporetStatusViewComponent)] is not List<SporetStatusViewModel> areas)
+        {
+            areas = LoadAreas();
+            HttpContext.Items[typeof(SporetStatusViewComponent)] = areas;
+        }
+
+        if (menu)
+            return View("Menu", areas);
+
+        return View(area is null ? areas : areas.Where(a => a.Name == area).ToList());
+    }
+
+    private List<SporetStatusViewModel> LoadAreas()
     {
         var areas = new List<SporetStatusViewModel>();
 
-        if (area is null or "Hodlekve")
         {
             var routes = new Dictionary<int, SporetRouteStatus>
             {
@@ -32,7 +46,6 @@ public sealed class SporetStatusViewComponent : ViewComponent
                 _configuration["Sporet:StatusPath"] ?? "/app/sporet/status.json", routes));
         }
 
-        if (area is null or "Brunestegen")
         {
             var routes = new Dictionary<int, SporetRouteStatus>
             {
@@ -42,10 +55,8 @@ public sealed class SporetStatusViewComponent : ViewComponent
                 _configuration["Sporet:BrunestegenStatusPath"] ?? "/app/sporet/brunestegen.json", routes));
         }
 
-        if (area is null or "Heggmyrane")
-            areas.Add(_heggmyrane.Current);
-
-        return View(areas);
+        areas.Add(_heggmyrane.Current);
+        return areas;
     }
 
     private static SporetStatusViewModel ReadArea(string name, string path, Dictionary<int, SporetRouteStatus> routes)

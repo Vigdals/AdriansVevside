@@ -1,6 +1,4 @@
-﻿@inject Adrians.Services.HeggmyraneService Heggmyrane
-@{
-    var heggStatus = Heggmyrane.Current;
+﻿@{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var isHomeIndex = string.Equals(controller, "Home", StringComparison.OrdinalIgnoreCase)
@@ -63,35 +61,7 @@
                                         Snøoversikt
                                     </a>
                                 </li>
-                                <li>
-                                    <a class="dropdown-item" asp-controller="Langrenn" asp-action="Brunestegen">
-                                        Brunestegen
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" asp-controller="Langrenn" asp-action="Heggis">
-                                        Heggmyrane
-                                        <small class="d-block opacity-75">
-                                            @if (heggStatus.IsStale)
-                                            {
-                                                <text>Preppestatus ukjend</text>
-                                            }
-                                            else if (heggStatus.Routes[0].LastPrepared is { } lastPrep)
-                                            {
-                                                <text>Sist preppa @TimeZoneInfo.ConvertTime(lastPrep, TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo")).ToString("dd.MM.yyyy · HH:mm")</text>
-                                            }
-                                            else
-                                            {
-                                                <text>Ingen preparering registrert</text>
-                                            }
-                                        </small>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" asp-controller="Langrenn" asp-action="Hodlekve">
-                                        Hodlekve
-                                    </a>
-                                </li>
+                                @await Component.InvokeAsync("SporetStatus", new { menu = true })
                             </ul>
                         </li>
                         <li class="nav-item">
