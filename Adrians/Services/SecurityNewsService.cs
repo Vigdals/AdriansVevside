@@ -9,15 +9,15 @@ using Adrians.ViewModels;
 
 namespace Adrians.Services;
 
-// Every page request fetches each RSS feed afresh; no Digi-specific caching.
-public sealed class DigiNewsService(
+// Every page request fetches each RSS feed afresh; no SecurityNews-specific caching.
+public sealed class SecurityNewsService(
     IHttpClientFactory httpClientFactory,
-    ILogger<DigiNewsService> logger)
+    ILogger<SecurityNewsService> logger)
 {
     private const int MaxFeedBytes = 2_000_000;
 
     // Fixed allowlist: feed addresses are never supplied by a browser user.
-    private static readonly DigiFeed[] Feeds =
+    private static readonly SecurityFeed[] Feeds =
     [
         new("nsm", "NSM", "Varsel", "https://nsm.no/rss/sarbarhetsvarsler-fra-nsm/"),
         new("cisa", "CISA", "Varsel", "https://www.cisa.gov/cybersecurity-advisories/alerts.xml"),
@@ -28,7 +28,7 @@ public sealed class DigiNewsService(
         new("dotnet", ".NET Blog", "Utvikling", "https://devblogs.microsoft.com/dotnet/feed/")
     ];
 
-    public async Task<DigiNewsViewModel> GetNewsAsync(CancellationToken cancellationToken)
+    public async Task<SecurityNewsViewModel> GetNewsAsync(CancellationToken cancellationToken)
     {
         // A failed feed must never take down the other feeds or the view.
         var results = await Task.WhenAll(
@@ -42,7 +42,7 @@ public sealed class DigiNewsService(
             .Take(180)
             .ToList();
 
-        var sources = results.Select(result => new DigiSourceStatus(
+        var sources = results.Select(result => new SecuritySourceStatus(
             result.Feed.Key,
             result.Feed.Name,
             result.Feed.Category,
@@ -50,10 +50,11 @@ public sealed class DigiNewsService(
             result.Articles.Count,
             result.Available)).ToList();
 
-        return new DigiNewsViewModel(articles, sources, DateTimeOffset.UtcNow);
+        var now = DateTimeOffset.UtcNow;
+        return new SecurityNewsViewModel(articles, sources, now, SecurityNewsDigestService.Create(articles, now));
     }
 
-    private async Task<FeedResult> ReadFeedAsync(DigiFeed feed, CancellationToken cancellationToken)
+    private async Task<FeedResult> ReadFeedAsync(SecurityFeed feed, CancellationToken cancellationToken)
     {
         try
         {
@@ -105,14 +106,14 @@ public sealed class DigiNewsService(
             !cancellationToken.IsCancellationRequested &&
             ex is HttpRequestException or OperationCanceledException or XmlException or IOException or InvalidDataException)
         {
-            logger.LogWarning(ex, "Could not read Digi news feed {Feed}", feed.Name);
+            logger.LogWarning(ex, "Could not read security news feed {Feed}", feed.Name);
 
             // Do not display old articles as if they were fresh.
             return new FeedResult(feed, [], Available: false);
         }
     }
 
-    private static IEnumerable<DigiArticle> ParseArticles(XDocument document, DigiFeed feed)
+    private static IEnumerable<SecurityArticle> ParseArticles(XDocument document, SecurityFeed feed)
     {
         // Both RSS 2.0 (<item>) and Atom (<entry>) are supported.
         foreach (var entry in document.Descendants()
@@ -140,7 +141,7 @@ public sealed class DigiNewsService(
                 DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeUniversal,
                 out var parsedDate) ? parsedDate.ToUniversalTime() : null;
 
-            yield return new DigiArticle(
+            yield return new SecurityArticle(
                 title, description, url, feed.Key, feed.Name, feed.Category, publishedAt);
         }
     }
@@ -182,8 +183,8 @@ public sealed class DigiNewsService(
         return text.Length <= maxLength ? text : text[..maxLength].TrimEnd() + "…";
     }
 
-    private sealed record DigiFeed(string Key, string Name, string Category, string Url);
+    private sealed record SecurityFeed(string Key, string Name, string Category, string Url);
     private sealed record FeedResult(
-        DigiFeed Feed, List<DigiArticle> Articles, bool Available);
+        SecurityFeed Feed, List<SecurityArticle> Articles, bool Available);
 }
 

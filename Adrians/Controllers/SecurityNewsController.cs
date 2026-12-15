@@ -3,8 +3,14 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Adrians.Controllers;
 
-public sealed class DigiController(DigiNewsService newsService) : Controller
+public sealed class SecurityNewsController(SecurityNewsService newsService) : Controller
 {
+    [HttpGet("/digi")]
+    [HttpGet("/digi/index")]
+    public IActionResult Legacy() =>
+        LocalRedirectPermanent("~/it-sec" + Request.QueryString.Value);
+
+    [HttpGet("/it-sec")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {

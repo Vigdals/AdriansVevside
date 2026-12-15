@@ -1,6 +1,6 @@
-@model Adrians.ViewModels.DigiNewsViewModel
+@model Adrians.ViewModels.SecurityNewsViewModel
 @{
-    ViewData["Title"] = "Teknologi og sikkerheit";
+    ViewData["Title"] = "IT-sikkerheit og utvikling";
     var failed = Model.Sources.Count(source => !source.Available);
 }
 
@@ -8,12 +8,54 @@
     <div class="dashboard-header flex-wrap">
         <div>
             <div class="dashboard-card-kicker">Adrians / Nyheitsoversikt</div>
-            <h1 id="newsTitle" class="mb-0">Teknologi og sikkerheit</h1>
+            <h1 id="newsTitle" class="mb-0">IT-sikkerheit og utvikling</h1>
         </div>
         <div class="text-end">
-            <a class="btn btn-outline-secondary" asp-controller="Digi" asp-action="Index" aria-label="Hent oppdaterte nyheiter">↻ Oppdater sida</a>
+            <a class="btn btn-outline-secondary" asp-controller="SecurityNews" asp-action="Index" aria-label="Hent oppdaterte nyheiter">↻ Oppdater sida</a>
         </div>
     </div>
+
+    <section class="dashboard-card mb-3" aria-labelledby="securityDigestTitle">
+        <div class="dashboard-card-header">
+            <div>
+                <div class="dashboard-card-kicker">På 60 sekund</div>
+                <h2 id="securityDigestTitle" class="h4 mb-1">Det viktigaste innan IT-sikkerheit</h2>
+                <p class="dashboard-muted mb-0">Siste 7 dagar · automatisk utval med kjeldeutdrag. Filtera under gjeld berre nyheitslista.</p>
+            </div>
+        </div>
+        @if (failed > 0)
+        {
+            <p class="dashboard-muted mt-2 mb-0">Oppsummeringa kan vere ufullstendig: @failed av @Model.Sources.Count kjelder er utilgjengelege.</p>
+        }
+        @if (Model.Digest.Count == 0)
+        {
+            <p class="dashboard-muted mt-3 mb-0">Ingen daterte sikkerheitssaker i utvalet dei siste sju dagane.</p>
+        }
+        else
+        {
+            <ul class="list-unstyled mb-0">
+                @foreach (var item in Model.Digest)
+                {
+                    var article = item.Article;
+                    <li class="digest-item py-3">
+                        <div class="news-card-meta">
+                            <span class="dashboard-card-badge">@item.Topic</span>
+                            <span>@article.SourceName</span>
+                            @if (article.PublishedAt is { } published)
+                            {
+                                <time datetime="@published.ToString("O")">@published.ToString("dd.MM. HH:mm") UTC</time>
+                            }
+                        </div>
+                        <a class="fw-semibold" href="@article.Url" target="_blank" rel="noopener noreferrer">@article.Title</a>
+                        @if (item.Excerpt.Length > 0)
+                        {
+                            <p class="dashboard-muted small mb-0 mt-1">@item.Excerpt</p>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </section>
 
     <div class="news-controls" role="search" aria-label="Filtrer nyheiter">
         <label for="newsSearch" class="visually-hidden">Søk etter nyheit</label>

@@ -14,16 +14,16 @@ Personleg nettside og dashboard utvikla i **ASP.NET Core MVC på .NET 10**, med 
 | --- | --- | --- |
 | `/` | Dashboard med klokke, vêr, neste Sogndal-/Barcelona-kamp, tømmekalender, nedteljingar og Pi-/tenestestatus | met.no, NIFS, SIMAS/Norkart, Uptime Kuma og lokal deploy-status |
 | `/Home/Pi` | Forenkla informasjonsskjerm med klokke, vêr og tømmekalender; automatisk oppfrisking kvart femte minutt | Som over |
-| `/Digi` | Samla nyheiter om sikkerheit og utvikling, med søk og filter for kjelde, kategori og tidsrom | RSS/Atom, sjå nedanfor |
+| `/it-sec` | Samla nyheiter om sikkerheit og utvikling, med søk og filter for kjelde, kategori og tidsrom | RSS/Atom, sjå nedanfor |
 | `/HackerNews` | Artiklar frå Hacker News | Hacker News API |
 | `/Fpl` | Komande fristar i Fantasy Premier League | FPL API |
 | `/Barca` | Komande Barcelona-kampar | football-data.org |
 | `/Langrenn` | Snødjupn og korttidsvêr for utvalde stader | MET Frost og met.no |
 | `/Langrenn/Heggis`, `/Langrenn/Hodlekve`, `/Langrenn/Brunestegen` | Detaljvisingar for vêr og eventuelt snødjupn | MET Frost og met.no |
 
-### Nyheitsoversikta på /Digi
+### Nyheitsoversikta på /it-sec
 
-`DigiController` hentar og slår saman nyheiter frå:
+`SecurityNewsController` hentar og slår saman nyheiter frå:
 
 - **NSM**: sårbarheitsvarsel
 - **CISA**: sikkerheitsvarsel
@@ -33,9 +33,9 @@ Personleg nettside og dashboard utvikla i **ASP.NET Core MVC på .NET 10**, med 
 - **GitHub Security**: sikkerheit i utvikling og leveransekjeder
 - **.NET Blog**: .NET og programvareutvikling
 
-Artiklane blir sorterte etter publiseringstidspunkt (nyaste først) og avgrensa til 180 samla treff. Sida støttar søk og filtrering i nettlesaren utan nye serverkall. Kvar feed blir henta uavhengig, med om lag åtte sekund timeout, maksimum 35 artiklar per kjelde og ti minutt minnecache. Ved feil blir sist vellukka resultat brukt i inntil 12 timar, dersom det finst i minnet. Kjelder kan endre feed-adresser eller blokkere automatisk innhenting.
+Artiklane blir sorterte etter publiseringstidspunkt (nyaste først) og avgrensa til 180 samla treff. Sida støttar søk og filtrering i nettlesaren utan nye serverkall. Kvar feed blir henta uavhengig, med om lag åtte sekund timeout og maksimum 35 artiklar per kjelde. Sida hentar ferske data ved kvar lasting og viser kva kjelder som ikkje svarar. Kjelder kan endre feed-adresser eller blokkere automatisk innhenting.
 
-Feed-lista er hardkoda i `Adrians/Controllers/DigiController.cs`. For å endre kjelder, endrar du lista der. Den gamle `RssFeedService` er fjerna. Digi har si eiga RSS-innhenting.
+Kjeldene ligg i `Adrians/Services/SecurityNewsService.cs`. `SecurityNewsDigestService` vel inntil fem daterte saker frå siste veka, med vekt på utnytting, alvorlege sårbarheiter, offisielle varsel og utviklingsplattformer. Utvalet byggjer på ord i tittel og utdrag, ikkje ei verifisert risikovurdering. Gamle lenkjer til `/Digi` og `/Digi/Index` går vidare til `/it-sec`.
 
 ## Teknologi
 
@@ -53,7 +53,7 @@ Adrians.sln
 Adrians/
   Adrians.csproj
   Program.cs                  Oppstart, DI, HTTP-klientar, cache og ruting
-  Controllers/                MVC-endepunkt og Digi sin RSS-aggregator
+  Controllers/                MVC-endepunkt
   Services/                   Vêr, fotball, tømmekalender, Uptime Kuma, Pi-status m.m.
   Resources/                  API-klientar og konfigurasjonsmodellar
   Models/                     Domene- og API-modellar
@@ -157,7 +157,7 @@ Ved feil:
 2. Kontroller at `.env` og connection string samsvarer med MariaDB-brukaren.
 3. Ver sikker på at `publish/` er oppdatert **før** Pi-imaget blir bygd.
 4. Ved blanke kort: undersøk om den aktuelle eksterne API-tenesta svarar og om tilhøyrande legitimasjon er sett.
-5. Ved feil på `/Digi`: sjekk status per feed og åtvaringar for `DigiController` i loggane.
+5. Ved feil på `/it-sec`: sjekk status per feed og åtvaringar for `SecurityNewsService` i loggane.
 6. Ved feil på HTTPS: sjekk Nginx-konfigurasjonen, DNS, sertifikat og proxy-nettverk.
 
 **Ikkje bruk `docker compose down -v` som eit vanleg feilsøkingstiltak.** Det kan slette database- og konfigurasjonsvolum. Ta backup og ver sikker på kva volum som blir sletta.
