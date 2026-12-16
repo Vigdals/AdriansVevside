@@ -31,6 +31,15 @@ else
 {
     var months = Model.Months().ToArray();
     var max = Math.Max(1, months.Max(x => x.Count));
+    <details class="mb-3 dashboard-muted small">
+        <summary>Kva blir telt?</summary>
+        <p class="mt-2">Éi hending per FM-ID. Digdir, Digi og NRK kan gi meir informasjon, men aukar ikkje tala.
+            «Mogleg oppfølging» er eit automatisk treff på namn, tema og dato, ikkje ei stadfesting.</p>
+    </details>
+    @if (data.Unavailable.Count > 0)
+    {
+        <p role="status" class="dashboard-muted small">Manglar tilleggsdata frå @string.Join(", ", data.Unavailable). Tala kjem framleis frå FM.</p>
+    }
     <form id="incident-filter" method="get" asp-action="Dataangrep" class="news-controls" role="search">
         <input type="search" class="form-control news-search" name="q" value="@Model.Query" aria-label="Søk i hendingar" placeholder="Søk etter verksemd eller hending" />
         <select name="sector" class="form-select news-select" aria-label="Sektor">
@@ -88,12 +97,28 @@ else
                 {
                     <p class="dashboard-muted mb-1">@entry.Caveat</p>
                 }
-                <div class="d-flex flex-wrap gap-3 small">
-                    @foreach (var link in entry.Sources)
-                    {
-                        <a href="@link.AbsoluteUri" target="_blank" rel="noopener noreferrer">@link.Host ↗</a>
-                    }
-                </div>
+                @if (entry.Coverage.Count > 0)
+                {
+                    <details class="small mt-2">
+                        <summary>Kjelder og omtale (@entry.Coverage.Count)</summary>
+                        <ul class="mt-2 mb-0">
+                            @foreach (var source in entry.Coverage)
+                            {
+                                <li class="mb-1">
+                                    @if (source.Related)
+                                    {
+                                        <span class="dashboard-muted">Mogleg oppfølging · </span>
+                                    }
+                                    <a href="@source.Url.AbsoluteUri" target="_blank" rel="noopener noreferrer">@source.Label ↗</a>
+                                    @if (source.Label != source.Url.Host)
+                                    {
+                                        <span class="dashboard-muted"> · @source.Url.Host</span>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    </details>
+                }
             </article>
         }
     </section>
