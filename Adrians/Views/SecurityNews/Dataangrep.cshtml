@@ -33,8 +33,10 @@ else
     var max = Math.Max(1, months.Max(x => x.Count));
     <details class="mb-3 dashboard-muted small">
         <summary>Kva blir telt?</summary>
-        <p class="mt-2">Éi hending per FM-ID. Digdir, Digi og NRK kan gi meir informasjon, men aukar ikkje tala.
-            «Mogleg oppfølging» er eit automatisk treff på namn, tema og dato, ikkje ei stadfesting.</p>
+        <p class="mt-2">Tala kjem frå FM CyberSecurity. Vi tel kvar ID éin gong. Ulike ID-ar blir berre slått saman
+            når dato, namn, sektor, angrepstype, samandrag og atterhald stemmer og radene deler ei kjeldelenkje.</p>
+        <p>NSM og Digdir blir kopla via kjeldelenkjer. Digi, NRK, VG, Aftenposten og kode24 kan òg gi
+            «Mogleg oppfølging» ut frå namn, tema og dato. Omtale gir ikkje fleire hendingar i grafen.</p>
     </details>
     @if (data.Unavailable.Count > 0)
     {
@@ -140,3 +142,4 @@ else
         })();
     </script>
 }
+

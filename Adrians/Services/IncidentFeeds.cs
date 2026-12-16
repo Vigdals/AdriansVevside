@@ -4,7 +4,7 @@ using System.Xml.Linq;
 
 namespace Adrians.Services;
 
-internal sealed record IncidentFeed(string Name, Uri Url, bool ExactOnly = false);
+internal sealed record IncidentFeed(string Name, Uri Url, bool ExactOnly = false, string? ArticleHost = null);
 internal sealed record IncidentReport(Uri Url, string Title, DateOnly Date, bool ExactOnly);
 internal sealed record FeedBatch(string Name, IReadOnlyList<IncidentReport> Reports, bool Available);
 
@@ -13,7 +13,11 @@ internal static class IncidentFeeds
     internal static readonly IncidentFeed[] Sources =
     [
         new("Digdir", new("https://status.digdir.no/history.rss"), ExactOnly: true),
-        new("Digi", new("https://www.digi.no/rss")),
+        new("Digi", new("https://www.digi.no/?lab_viewport=rss")),
+        new("NSM", new("https://nsm.no/rss/nyheter-fra-nsm/"), ExactOnly: true),
+        new("VG", new("https://www.vg.no/rss/feed")),
+        new("Aftenposten", new("https://www.aftenposten.no/rss")),
+        new("kode24", new("https://rss.kode24.no/"), ArticleHost: "www.kode24.no"),
         new("NRK", new("https://www.nrk.no/nyheter/dataangrep-og-hacking-1.11351804.rss"))
     ];
 
@@ -49,7 +53,7 @@ internal static class IncidentFeeds
             var title = item.Element("title")?.Value.Trim();
             if (string.IsNullOrEmpty(title) || title.Length > 350 ||
                 !Uri.TryCreate(item.Element("link")?.Value.Trim(), UriKind.Absolute, out var link) ||
-                link.Scheme != Uri.UriSchemeHttps || link.Host != feed.Url.Host ||
+                link.Scheme != Uri.UriSchemeHttps || link.Host != (feed.ArticleHost ?? feed.Url.Host) ||
                 !link.IsDefaultPort || link.UserInfo.Length != 0 ||
                 !DateTimeOffset.TryParse(item.Element("pubDate")?.Value, CultureInfo.InvariantCulture,
                     DateTimeStyles.AssumeUniversal, out var published)) continue;

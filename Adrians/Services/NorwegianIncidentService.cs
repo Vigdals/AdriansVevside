@@ -91,6 +91,7 @@ public sealed class NorwegianIncidentService(IHttpClientFactory clients, ILogger
             rows.Add(new(day, row[title], parts[1], parts[2], row[summary], row[caveat], sources));
         }
         if (rows.Count == 0) throw new InvalidDataException("Ingen norske hendingar");
-        return rows.OrderByDescending(x => x.Date).ToArray();
+        return IncidentMatcher.CoalesceReissues(rows).OrderByDescending(x => x.Date).ToArray();
     }
 }
+
